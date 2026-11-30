@@ -97,22 +97,45 @@ static int test_busy_range( const char* topology, const char* backend_exe )
     return rc;
 }
 
+// How the range reaches MRNet.
+enum RangeSource {
+    FROM_ATTRS,         // in the attrs map only
+    FROM_ENVIRONMENT,   // in the environment only
+    ATTRS_OVER_ENV      // in the attrs map, with a different range in the environment
+};
+
 // The range is free: the front end and the comm processes must listen on
 // distinct ports inside it.
 static int test_free_range( const char* topology, const char* backend_exe,
-                            unsigned int base, unsigned int count )
+                            unsigned int base, unsigned int count,
+                            RangeSource source )
 {
     char base_str[16];
     char count_str[16];
     snprintf( base_str, sizeof(base_str), "%u", base );
     snprintf( count_str, sizeof(count_str), "%u", count );
     std::map< std::string, std::string > attrs;
-    attrs["MRNET_PORT_BASE"] = base_str;
-    attrs["MRNET_PORT_COUNT"] = count_str;
+    if( source != FROM_ENVIRONMENT ) {
+        attrs["MRNET_PORT_BASE"] = base_str;
+        attrs["MRNET_PORT_COUNT"] = count_str;
+    }
+    if( source == FROM_ENVIRONMENT ) {
+        setenv( "MRNET_PORT_BASE", base_str, 1 );
+        setenv( "MRNET_PORT_COUNT", count_str, 1 );
+    }
+    else if( source == ATTRS_OVER_ENV ) {
+        // A range that must be ignored because the attrs give one.
+        char decoy[16];
+        snprintf( decoy, sizeof(decoy), "%u", base + 1000 );
+        setenv( "MRNET_PORT_BASE", decoy, 1 );
+        setenv( "MRNET_PORT_COUNT", "4", 1 );
+    }
 
     const char* dummy_argv = NULL;
     Network* net = Network::CreateNetworkFE( topology, backend_exe,
                                              &dummy_argv, &attrs );
+    unsetenv( "MRNET_PORT_BASE" );
+    unsetenv( "MRNET_PORT_COUNT" );
     if( net == NULL || net->has_Error() ) {
         fprintf( stdout, "Free range test failure: could not create the "
                  "network with ports %u to %u: %s\n", base, base + count - 1,
@@ -148,9 +171,12 @@ static int test_free_range( const char* topology, const char* backend_exe,
         rc = -1;
     }
 
+    static const char* const source_name[] =
+        { "attrs", "environment", "attrs over environment" };
     if( rc == 0 )
-        fprintf( stdout, "Free range test: %d listening nodes, all in the "
-                 "range %u to %u\n", num_parents, base, base + count - 1 );
+        fprintf( stdout, "Free range test (%s): %d listening nodes, all in "
+                 "the range %u to %u\n", source_name[source], num_parents,
+                 base, base + count - 1 );
 
     // Deleting the network shuts down the comm processes and back ends.
     delete net;
@@ -184,7 +210,15 @@ int main( int argc, char** argv )
     int rc = 0;
     if( test_busy_range( argv[1], argv[2] ) == -1 )
         rc = -1;
-    if( test_free_range( argv[1], argv[2], base, count ) == -1 )
+    // A different range for each source, so that a failure to honor one
+    // cannot be hidden by the ports another one used.
+    if( test_free_range( argv[1], argv[2], base, count, FROM_ATTRS ) == -1 )
+        rc = -1;
+    if( test_free_range( argv[1], argv[2], base + 100, count,
+                         FROM_ENVIRONMENT ) == -1 )
+        rc = -1;
+    if( test_free_range( argv[1], argv[2], base + 200, count,
+                         ATTRS_OVER_ENV ) == -1 )
         rc = -1;
 
     fflush( stdout );

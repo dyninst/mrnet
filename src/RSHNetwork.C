@@ -214,6 +214,18 @@ RSHNetwork::RSHNetwork( const std::map< std::string, std::string >* iattrs )
 
     // initialize XPlat from environment if not passed in iattrs
     char* envval;
+    // Likewise the listening port range: the attributes win, then the
+    // environment (which is also where the XT network reads MRNET_PORT_BASE).
+    if( _network_settings.find(MRNET_PORT_BASE) == _network_settings.end() ) {
+        envval = getenv( "MRNET_PORT_BASE" );
+        if( envval != NULL )
+            _network_settings[ MRNET_PORT_BASE ] = std::string( envval );
+    }
+    if( _network_settings.find(MRNET_PORT_COUNT) == _network_settings.end() ) {
+        envval = getenv( "MRNET_PORT_COUNT" );
+        if( envval != NULL )
+            _network_settings[ MRNET_PORT_COUNT ] = std::string( envval );
+    }
     if( _network_settings.find(XPLAT_RSH) == _network_settings.end() ) {
         envval = getenv( "XPLAT_RSH" );
         if( envval != NULL )
