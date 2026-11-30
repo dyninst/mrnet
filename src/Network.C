@@ -983,7 +983,23 @@ void Network::init_FrontEnd( const char * itopology,
     // wait for startup confirmations
     mrn_dbg(5, mrn_printf(FLF, stderr, "Waiting for subtrees to report ... \n" ));
     if( ! get_LocalFrontEndNode()->waitfor_SubTreeInitDoneReports() ) {
-        error_with_detail( ERR_INTERNAL, rootRank, "waitfor_SubTreeInitDoneReports() failed");
+        // A comm process that finds no free port in the listening port range
+        // exits without telling us, so the likely cause of the timeout is worth
+        // naming when a range is configured.
+        Port range_base;
+        unsigned int range_count;
+        if( get_ListeningPortRange( range_base, range_count ) ) {
+            error_with_detail( ERR_INTERNAL, rootRank,
+                "waitfor_SubTreeInitDoneReports() failed; if a comm process "
+                "found no free port in the range %u to %u, it exited without "
+                "reporting",
+                (unsigned int) range_base,
+                lastPortInRange( range_base, range_count ) );
+        }
+        else {
+            error_with_detail( ERR_INTERNAL, rootRank,
+                               "waitfor_SubTreeInitDoneReports() failed");
+        }
         shutdown_Network();
         return;
     }

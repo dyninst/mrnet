@@ -148,12 +148,10 @@ RSHNetwork::CreateInternalNode( Network* inetwork,
         bRet = bindPortInRange( &listeningSocket, &listeningPort,
                                 rangeBase, rangeCount, true /*non-blocking*/ );
         if( bRet == -1 ) {
-            unsigned int last = 65535;
-            if( rangeCount != 0 && (unsigned int)rangeBase + rangeCount - 1 < last )
-                last = (unsigned int)rangeBase + rangeCount - 1;
             fprintf( stderr, "MRNet comm process on %s: no free port in the "
                      "range %u to %u\n", imy_hostname.c_str(),
-                     (unsigned int)rangeBase, last );
+                     (unsigned int)rangeBase,
+                     lastPortInRange( rangeBase, rangeCount ) );
         }
     }
     else {
@@ -252,7 +250,7 @@ RSHNetwork::RSHNetwork( const char* phostname, Port pport, Rank prank,
         // Record the listening port range our parent gave us, if any, before
         // the internal node is created: CreateInternalNode() binds with it,
         // and this node passes it on to the comm processes it launches.
-        if( portBase != UnknownPort && portBase != 0 ) {
+        if( portBase != UnknownPort ) {   // UnknownPort is 0: no range
             char buf[16];
             snprintf( buf, sizeof(buf), "%u", (unsigned int) portBase );
             _network_settings[ MRNET_PORT_BASE ] = std::string( buf );

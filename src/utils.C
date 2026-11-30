@@ -96,17 +96,11 @@ int bindPortInRange( XPlat_Socket *sock_in, XPlat_Port *port_in,
                      XPlat_Port port_base, unsigned int port_count,
                      bool nonblock /*=false*/ )
 {
-    // Work in unsigned int so port_base + port_count cannot wrap around
     unsigned int first = (unsigned int) port_base;
-    unsigned int last = 65535;
+    unsigned int last = lastPortInRange( port_base, port_count );
     if( first == 0 ) {
         mrn_dbg( 1, mrn_printf(FLF, stderr, "port range must not start at 0\n") );
         return -1;
-    }
-    if( port_count != 0 ) {
-        unsigned int count_last = first + port_count - 1;
-        if( count_last < last )
-            last = count_last;
     }
 
     for( unsigned int p = first; p <= last; p++ ) {
@@ -125,6 +119,18 @@ int bindPortInRange( XPlat_Socket *sock_in, XPlat_Port *port_in,
                            "failed to bind any port in range %u-%u\n",
                            first, last) );
     return -1;
+}
+
+unsigned int lastPortInRange( XPlat_Port port_base, unsigned int port_count )
+{
+    // Work in unsigned int so port_base + port_count cannot wrap around
+    unsigned int last = 65535;
+    if( port_count != 0 ) {
+        unsigned int count_last = (unsigned int) port_base + port_count - 1;
+        if( count_last < last )
+            last = count_last;
+    }
+    return last;
 }
 
 int getSocketConnection( XPlat_Socket bound_socket,

@@ -36,12 +36,12 @@ class ParentNode: public virtual Error,
                 Rank myrank,
                 int listeningSocket = -1,
                 Port listeningPort = UnknownPort,
-                // Optional listening port range, used only when this node binds
-                // its own socket (listeningSocket == -1).  A portBase of
-                // UnknownPort means the OS assigns the port; a portCount of 0
-                // means no limit before port 65535.
-                Port portBase = UnknownPort,
-                unsigned int portCount = 0 );
+                // If true, and this node binds its own socket (listeningSocket
+                // == -1), listen on the first free port of the listening port
+                // range of the Network (see Network::get_ListeningPortRange())
+                // when one is configured.  If false, or no range is
+                // configured, the OS assigns the port.
+                bool useListeningPortRange = false );
     virtual ~ParentNode(void);
 
     // Why the constructor could not bind a listening socket, e.g. "no free port

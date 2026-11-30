@@ -35,8 +35,7 @@ ParentNode::ParentNode( Network* inetwork,
                         Rank UNUSED(myrank),
                         int listeningSocket /* = -1 */,
                         Port UNUSED(listeningPort) /* = UnknownPort */,
-                        Port portBase /* = UnknownPort */,
-                        unsigned int portCount /* = 0 */ )
+                        bool useListeningPortRange /* = false */ )
     : _network( inetwork ),
       _num_children( 0 ),
       _num_children_to_del( 0 ),
@@ -53,14 +52,15 @@ ParentNode::ParentNode( Network* inetwork,
         listening_sock_fd = 0; // force system to create socket and assign port
         _port = UnknownPort;
 
-        if( portBase != UnknownPort && portBase != 0 ) {
+        Port portBase = UnknownPort;
+        unsigned int portCount = 0;
+        if( useListeningPortRange &&
+            inetwork->get_ListeningPortRange( portBase, portCount ) ) {
             // A listening port range was requested (to keep MRNet's ports
             // inside a firewall window): listen on its first free port, and
             // fail, naming the range, if there is none.  We do not fall back
             // to an OS-assigned port, which would silently defeat the range.
-            unsigned int last = 65535;
-            if( portCount != 0 && (unsigned int)portBase + portCount - 1 < last )
-                last = (unsigned int)portBase + portCount - 1;
+            unsigned int last = lastPortInRange( portBase, portCount );
             mrn_dbg( 3, mrn_printf(FLF, stderr, "Calling bindPortInRange(%u-%u)\n",
                                    (unsigned int)portBase, last ));
             if( bindPortInRange( &listening_sock_fd, &_port, portBase, portCount,

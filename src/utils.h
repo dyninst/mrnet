@@ -87,6 +87,11 @@ int bindPort( XPlat_Socket *sock_in, XPlat_Port *port_in,
 int bindPortInRange( XPlat_Socket *sock_in, XPlat_Port *port_in,
                      XPlat_Port port_base, unsigned int port_count,
                      bool nonblock=false );
+/* The last port of the range that starts at port_base and holds port_count
+ * ports: port_base+port_count-1, or 65535 if that is more or port_count is 0
+ * ("no limit").  bindPortInRange() searches up to it, and the error messages
+ * name it, so all of them use this one definition. */
+unsigned int lastPortInRange( XPlat_Port port_base, unsigned int port_count );
 int getSocketConnection( XPlat_Socket bound_socket, 
                          int timeout_sec=0, bool nonblock=false );
 int getPortFromSocket( XPlat_Socket sock, XPlat_Port *port );
