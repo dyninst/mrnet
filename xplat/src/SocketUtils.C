@@ -257,7 +257,12 @@ bool CreateListening( XPlat_Socket& sock,
     if( -1 == listen(_sock, backlog) ) {
         err = XPlat::NetUtils::GetLastError();
         err_str = XPlat::Error::GetErrorString( err );
-        xplat_dbg( 1, xplat_printf(FLF, stderr,
+        // With SO_REUSEADDR, two sockets can both bind() the same port while
+        // neither is listening yet; the second listen() then fails with
+        // EADDRINUSE.  For a caller that searches a range of ports that is a
+        // busy port like any other, so treat it as bind() does above.
+        int level = ( quiet_if_busy && XPlat::Error::EAddrInUse(err) ) ? 3 : 1;
+        xplat_dbg( level, xplat_printf(FLF, stderr,
                               "listen() failed with '%s'\n", err_str.c_str() ) );
         XPlat::SocketUtils::Close( _sock );
         return false;

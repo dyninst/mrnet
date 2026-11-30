@@ -83,11 +83,14 @@ int bindPort( XPlat_Socket *sock_in, XPlat_Port *port_in,
 
 /* Listen on the first free port of the range port_base through
  * port_base+port_count-1 (through 65535 if port_count is 0).  bindPort()
- * binds exactly the port it is given and fails if it is busy, so a busy port
- * simply moves the search to the next one; bind() is atomic, so two processes
- * racing for the same port cannot both get it.  If every port of the range
- * fails we return -1 rather than letting the OS pick a port, because the
- * range exists to keep MRNet's listening ports inside a firewall window.
+ * binds and listens on exactly the port it is given and fails if it cannot,
+ * so a busy port simply moves the search to the next one.  Two processes
+ * racing for the same port can both bind() it, because the socket has
+ * SO_REUSEADDR set, but only one listen() succeeds; the other fails with
+ * EADDRINUSE and also moves on, so no two nodes end up on the same port.  If
+ * every port of the range fails we return -1 rather than letting the OS pick
+ * a port, because the range exists to keep MRNet's listening ports inside a
+ * firewall window.
  */
 int bindPortInRange( XPlat_Socket *sock_in, XPlat_Port *port_in,
                      XPlat_Port port_base, unsigned int port_count,
