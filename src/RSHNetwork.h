@@ -46,8 +46,11 @@ class RSHNetwork : public Network
     RSHNetwork( const std::map< std::string, std::string>* iattrs );
 
     // BE/IN ctor
+    // The optional port range is only for an internal node (a comm process):
+    // see Network::CreateNetworkIN().
     RSHNetwork( const char* phostname, Port pport, Rank prank,
-                const char* myhostname, Rank myrank, bool isInternal );
+                const char* myhostname, Rank myrank, bool isInternal,
+                Port portBase = UnknownPort, unsigned int portCount = 0 );
 
     virtual ~RSHNetwork(void) {}
 };

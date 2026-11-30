@@ -155,6 +155,12 @@ class Network: public Error {
     
     void add_Callbacks();
 
+    // The listening port range from the MRNET_PORT_BASE and MRNET_PORT_COUNT
+    // settings.  Returns false if no range is configured (no base port, or an
+    // invalid one), in which case the OS assigns listening ports.  count is 0
+    // when there is no limit other than port 65535.
+    bool get_ListeningPortRange( Port& base, unsigned int& count );
+
 protected:
     static const char* FindCommnodePath(void);
     

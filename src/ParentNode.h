@@ -35,7 +35,13 @@ class ParentNode: public virtual Error,
                 std::string const& myhost, 
                 Rank myrank,
                 int listeningSocket = -1,
-                Port listeningPort = UnknownPort );
+                Port listeningPort = UnknownPort,
+                // Optional listening port range, used only when this node binds
+                // its own socket (listeningSocket == -1).  A portBase of
+                // UnknownPort means the OS assigns the port; a portCount of 0
+                // means no limit before port 65535.
+                Port portBase = UnknownPort,
+                unsigned int portCount = 0 );
     virtual ~ParentNode(void);
 
     int recv_PacketsFromChildren( std::list< PacketPtr > & ipackets,

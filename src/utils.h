@@ -74,8 +74,19 @@ struct ltstr
 /*************** Socket Utilities ***************/
 int connectHost( XPlat_Socket *sock_in, const std::string & hostname, 
                  XPlat_Port port, int num_retry = -1 );
-int bindPort( XPlat_Socket *sock_in, XPlat_Port *port_in, 
-              bool nonblock=false );
+/* If quiet_if_busy is true, a requested port that is already in use is not
+ * reported as an error by XPlat: for a caller that tries a series of ports. */
+int bindPort( XPlat_Socket *sock_in, XPlat_Port *port_in,
+              bool nonblock=false, bool quiet_if_busy=false );
+/* Like bindPort(), but listen on the first free port of a range: try
+ * port_base, port_base+1, ... in ascending order, ending at
+ * port_base+port_count-1, or at 65535 when port_count is 0 ("no limit"), and
+ * stop at the first port that binds.  On success *port_in is the port that was
+ * bound.  Returns -1, without falling back to an OS-assigned port, if no port
+ * of the range can be bound.  port_base must not be 0. */
+int bindPortInRange( XPlat_Socket *sock_in, XPlat_Port *port_in,
+                     XPlat_Port port_base, unsigned int port_count,
+                     bool nonblock=false );
 int getSocketConnection( XPlat_Socket bound_socket, 
                          int timeout_sec=0, bool nonblock=false );
 int getPortFromSocket( XPlat_Socket sock, XPlat_Port *port );

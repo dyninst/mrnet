@@ -143,7 +143,8 @@ namespace MRN
         XPLAT_REMCMD,             /* 10 */
         CRAY_ALPS_APID,
         CRAY_ALPS_APRUN_PID,
-        CRAY_ALPS_STAGE_FILES
+        CRAY_ALPS_STAGE_FILES,
+        MRNET_PORT_COUNT          /* 13: appended last so older values keep their numbers */
     } net_settings_key_t;   
 
 } /* namespace MRN */

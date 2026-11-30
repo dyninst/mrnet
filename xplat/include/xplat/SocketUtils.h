@@ -32,9 +32,14 @@ namespace SocketUtils
                   XPlat_Socket& sock, 
                   const unsigned num_retry=0 );
     
+    // If quiet_if_busy is true, failing to bind a requested port because it is
+    // already in use is reported at debug level 3 instead of level 1.  A caller
+    // that deliberately tries a series of ports uses it, so that each busy port
+    // it skips does not print an error.
     bool CreateListening( XPlat_Socket& sock, 
                           XPlat_Port& port, 
-                          bool nonblock=false );
+                          bool nonblock=false,
+                          bool quiet_if_busy=false );
  
     bool AcceptConnection( const XPlat_Socket listen_sock, 
                            XPlat_Socket& connected_sock,

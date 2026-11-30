@@ -28,7 +28,20 @@ FrontEndNode::FrontEndNode( Network * inetwork, std::string const& ihostname, Ra
 #if 0
     inetwork->set_FailureManager( new CommunicationNode( _hostname, _port, _rank ) );
 #endif
-    
+
+    // If the ParentNode base class could not bind a listening socket (for
+    // example, there is no free port in the configured listening port range)
+    // it has already recorded the error.  Do not start the event detection
+    // thread: it would poll a descriptor that is not a listening socket and
+    // spin on failing accept() calls, forever.  Network::init_FrontEnd() sees
+    // the error through has_Error() and reports it.
+    if( has_Error() ) {
+        mrn_dbg( 1, mrn_printf(FLF, stderr,
+                               "front end node has an error, not starting "
+                               "EventDetectionThread\n" ));
+        return;
+    }
+
     mrn_dbg( 5, mrn_printf(FLF, stderr, "starting EventDetectionThread\n" ));
     if( EventDetector::start( inetwork ) == false ) {
         error( ERR_INTERNAL, _rank, "EventDetector::start() failed" );

@@ -328,7 +328,12 @@ void Network::shutdown_Network(void)
         }
     }
 
-    if( is_LocalNodeParent() ) {
+    // If the EDT was never started (a front end whose listening socket could
+    // not be bound, see FrontEndNode::FrontEndNode), there is no thread to
+    // tell to shut down, and no listening port to connect to.  Without this
+    // test start_ShutDown() would connect to our own, never-bound port, and
+    // connectHost() retries a refused connection forever.
+    if( is_LocalNodeParent() && 0 != edt_tid ) {
         // Request the EDT to broadcast the shutdown message to our children, if any
         if( ! _edt->start_ShutDown() ) {
             mrn_dbg(1, mrn_printf(FLF, stderr,
@@ -508,6 +513,29 @@ int Network::broadcast_ShutDown(void)
     return rc;
 }
 
+bool Network::get_ListeningPortRange( Port& base, unsigned int& count )
+{
+    std::map< net_settings_key_t, std::string >::const_iterator b =
+        _network_settings.find( MRNET_PORT_BASE );
+    if( b == _network_settings.end() )
+        return false;
+    unsigned long ibase = strtoul( b->second.c_str(), NULL, 0 );
+    if( ibase == 0 || ibase > 65535 )
+        return false;
+
+    unsigned long icount = 0;
+    std::map< net_settings_key_t, std::string >::const_iterator c =
+        _network_settings.find( MRNET_PORT_COUNT );
+    if( c != _network_settings.end() )
+        icount = strtoul( c->second.c_str(), NULL, 0 );
+    if( icount > 65535 )
+        icount = 65535;
+
+    base = (Port) ibase;
+    count = (unsigned int) icount;
+    return true;
+}
+
 std::map< net_settings_key_t, std::string >& Network::get_SettingsMap()
 {
     return _network_settings;
@@ -542,6 +570,9 @@ int Network::get_NetSettingKey( const std::string & s )
 
         else if( strcmp("MRNET_PORT_BASE", cstr) == 0 )
             ret = MRNET_PORT_BASE;
+
+        else if( strcmp("MRNET_PORT_COUNT", cstr) == 0 )
+            ret = MRNET_PORT_COUNT;
 
         else if( strcmp("MRNET_EVENT_WAIT_TIMEOUT_MSEC", cstr) == 0 )
             ret = MRNET_EVENT_WAIT_TIMEOUT_MSEC;
@@ -850,7 +881,8 @@ void Network::init_FrontEnd( const char * itopology,
     assert( fen != NULL );
     if( fen->has_Error() ) {
         error( ERR_INTERNAL, rootRank, 
-               "Failed to create front-end node" );
+               "Failed to create front-end node: %s",
+               fen->get_ErrorDetail().c_str() );
         return;
     }
 

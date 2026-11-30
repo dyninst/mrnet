@@ -7,6 +7,7 @@
 #define __Error_h
 
 #include <list>
+#include <string>
 #include <cstdio>
 #include "mrnet/Types.h"
 
@@ -56,6 +57,7 @@ class Error {
 
  protected:
     mutable ErrorCode MRN_errno;
+    mutable std::string MRN_errdetail;   // text passed to the last error() call
 
  public:
 
@@ -78,6 +80,12 @@ class Error {
         else
             return errors[ERR_CODE_LAST].msg;
     }
+
+    // The detail text of the last error, e.g. "no free port in the range 20000
+    // to 20001", or "" if there is none.  get_ErrorStr() only gives the
+    // generic text for the error code.  This returns a copy, made under a lock,
+    // because another thread can call error() and change the text at any time.
+    std::string get_ErrorDetail() const;
 
     void perror(const char *str) const;
 
