@@ -25,13 +25,15 @@ ErrorDef errors[] = {
 
 void Error::error( ErrorCode e, Rank, const char * fmt, ... ) const
 {
-    static char buf[1024];
+    // On the stack, not static: this is called from several threads, which
+    // must not format into the same buffer.
+    char buf[1024];
 
     MRN_errno = e;
 
     va_list arglist;
     va_start( arglist, fmt );
-    vsnprintf( buf, 1024, fmt, arglist );
+    vsnprintf( buf, sizeof(buf), fmt, arglist );
     va_end( arglist );
 
     ErrorResponse resp = errors[e].response;
