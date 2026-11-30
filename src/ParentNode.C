@@ -65,8 +65,11 @@ ParentNode::ParentNode( Network* inetwork,
                                    (unsigned int)portBase, last ));
             if( bindPortInRange( &listening_sock_fd, &_port, portBase, portCount,
                                  true /*non-blocking*/ ) == -1 ) {
-                error( ERR_SYSTEM, _rank, "no free port in the range %u to %u",
-                       (unsigned int)portBase, last );
+                char msg[128];
+                snprintf( msg, sizeof(msg), "no free port in the range %u to %u",
+                          (unsigned int)portBase, last );
+                _bind_error_detail = msg;
+                error( ERR_SYSTEM, _rank, "%s", msg );
                 return;
             }
         }
@@ -74,7 +77,10 @@ ParentNode::ParentNode( Network* inetwork,
             mrn_dbg( 3, mrn_printf(FLF, stderr, "Calling bind_to_port(%d)\n", _port ));
 
             if( bindPort( &listening_sock_fd, &_port, true /*non-blocking*/ ) == -1 ) {
-                error( ERR_SYSTEM, _rank, "bindPort(%d)", _port );
+                char msg[64];
+                snprintf( msg, sizeof(msg), "bindPort(%d)", _port );
+                _bind_error_detail = msg;
+                error( ERR_SYSTEM, _rank, "%s", msg );
                 return;
             }
         }

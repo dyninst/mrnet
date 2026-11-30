@@ -5,28 +5,9 @@
 
 #include "utils.h"
 #include "mrnet/Error.h"
-#include "xplat/Mutex.h"
 
 namespace MRN
 {
-
-// MRN_errdetail is a std::string that Error::error() can rewrite from any MRNet
-// thread while another thread reads it, so every access goes through this
-// mutex.  One mutex shared by all Error objects is enough: error() runs only
-// after something has already failed, so it is never hot.  It is allocated on
-// first use and never freed, so it is still valid while the process shuts down.
-static XPlat::Mutex& errdetail_mutex(void)
-{
-    static XPlat::Mutex* mutex = new XPlat::Mutex;
-    return *mutex;
-}
-
-// Holds the errdetail mutex for the life of the object.
-class errdetail_lock {
- public:
-    errdetail_lock() { errdetail_mutex().Lock(); }
-    ~errdetail_lock() { errdetail_mutex().Unlock(); }
-};
 
 ErrorDef errors[] = {
     { ERR_NONE, ERR_INFO, ERR_IGNORE, "MRNet: No Error"},
@@ -44,20 +25,14 @@ ErrorDef errors[] = {
 
 void Error::error( ErrorCode e, Rank, const char * fmt, ... ) const
 {
-    // On the stack, not static: this is called from several threads, which
-    // must not format into the same buffer.
-    char buf[1024];
+    static char buf[1024];
 
     MRN_errno = e;
 
     va_list arglist;
     va_start( arglist, fmt );
-    vsnprintf( buf, sizeof(buf), fmt, arglist );
+    vsnprintf( buf, 1024, fmt, arglist );
     va_end( arglist );
-    {
-        errdetail_lock lock;
-        MRN_errdetail = buf;
-    }
 
     ErrorResponse resp = errors[e].response;
     switch( resp ) {
@@ -72,13 +47,6 @@ void Error::error( ErrorCode e, Rank, const char * fmt, ... ) const
     default:
         break;
     }
-}
-
-std::string Error::get_ErrorDetail() const
-{
-    // The copy is made before the lock is released.
-    errdetail_lock lock;
-    return MRN_errdetail;
 }
 
 void Error::perror(const char *str) const

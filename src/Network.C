@@ -8,6 +8,7 @@
 #include <sstream>
 #include <vector>
 #include <algorithm>
+#include <stdarg.h>
 #include <sys/types.h>
 #ifndef os_windows
 #include <sys/socket.h>
@@ -536,6 +537,25 @@ bool Network::get_ListeningPortRange( Port& base, unsigned int& count )
     return true;
 }
 
+std::string Network::get_ErrorDetail( void ) const
+{
+    return _error_detail;
+}
+
+void Network::error_with_detail( ErrorCode e, Rank r, const char* fmt, ... )
+{
+    // On the stack, not static: errors can be raised from several threads.
+    char buf[1024];
+
+    va_list arglist;
+    va_start( arglist, fmt );
+    vsnprintf( buf, sizeof(buf), fmt, arglist );
+    va_end( arglist );
+
+    _error_detail = buf;
+    error( e, r, "%s", buf );
+}
+
 std::map< net_settings_key_t, std::string >& Network::get_SettingsMap()
 {
     return _network_settings;
@@ -880,9 +900,10 @@ void Network::init_FrontEnd( const char * itopology,
     FrontEndNode* fen = CreateFrontEndNode( this, rootHost, rootRank );
     assert( fen != NULL );
     if( fen->has_Error() ) {
-        error( ERR_INTERNAL, rootRank, 
-               "Failed to create front-end node: %s",
-               fen->get_ErrorDetail().c_str() );
+        std::string why = fen->get_BindErrorDetail();
+        error_with_detail( ERR_INTERNAL, rootRank,
+                           "Failed to create front-end node%s%s",
+                           why.empty() ? "" : ": ", why.c_str() );
         return;
     }
 
@@ -893,7 +914,7 @@ void Network::init_FrontEnd( const char * itopology,
         path = _network_settings[ MRNET_COMMNODE_PATH ];
     }
     if( path.empty() ) {
-        error( ERR_INTERNAL, rootRank, 
+        error_with_detail( ERR_INTERNAL, rootRank, 
                "path for mrnet_commnode is empty" );
         return;
     }
@@ -913,19 +934,19 @@ void Network::init_FrontEnd( const char * itopology,
     Stream* s = new_InternalStream( _bcast_communicator, TFILTER_TOPO_UPDATE, 
                                     SFILTER_TIMEOUT, TFILTER_TOPO_UPDATE_DOWNSTREAM );
     if(s == NULL) {
-        error( ERR_INTERNAL, rootRank, "failed to create topology update stream");
+        error_with_detail( ERR_INTERNAL, rootRank, "failed to create topology update stream");
         shutdown_Network();
         return;
     }
     if( s->get_Id() != TOPOL_STRM_ID ) {
-        error( ERR_INTERNAL, rootRank, "topology update stream id is wrong");
+        error_with_detail( ERR_INTERNAL, rootRank, "topology update stream id is wrong");
         shutdown_Network();
         return;
     }
 
     // set topology propagation stream timeout
     if( s->set_FilterParameters( FILTER_UPSTREAM_SYNC, "%ud", _topo_update_timeout_msec ) == -1) {
-        error( ERR_INTERNAL,  rootRank, "failed to set filter parameters");
+        error_with_detail( ERR_INTERNAL,  rootRank, "failed to set filter parameters");
         shutdown_Network();
         return;
     }
@@ -952,7 +973,7 @@ void Network::init_FrontEnd( const char * itopology,
     parsed_graph = NULL;
 
     if( ! success ) {
-        error( ERR_NETWORK_FAILURE, rootRank,
+        error_with_detail( ERR_NETWORK_FAILURE, rootRank,
                "Failed to instantiate the network." );
         // some TBON processes may have been started, so tell them to go away
         shutdown_Network();
@@ -962,7 +983,7 @@ void Network::init_FrontEnd( const char * itopology,
     // wait for startup confirmations
     mrn_dbg(5, mrn_printf(FLF, stderr, "Waiting for subtrees to report ... \n" ));
     if( ! get_LocalFrontEndNode()->waitfor_SubTreeInitDoneReports() ) {
-        error( ERR_INTERNAL, rootRank, "waitfor_SubTreeInitDoneReports() failed");
+        error_with_detail( ERR_INTERNAL, rootRank, "waitfor_SubTreeInitDoneReports() failed");
         shutdown_Network();
         return;
     }
@@ -977,7 +998,7 @@ void Network::init_FrontEnd( const char * itopology,
     PacketPtr packet( new Packet(CTL_STRM_ID, PROT_PORT_UPDATE, 
                                  empty_str) );
     if( -1 == get_LocalFrontEndNode()->proc_PortUpdates(packet) ) {
-        error( ERR_INTERNAL, rootRank, "proc_PortUpdates() failed");
+        error_with_detail( ERR_INTERNAL, rootRank, "proc_PortUpdates() failed");
         shutdown_Network();
     }
 

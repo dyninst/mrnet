@@ -44,6 +44,10 @@ class ParentNode: public virtual Error,
                 unsigned int portCount = 0 );
     virtual ~ParentNode(void);
 
+    // Why the constructor could not bind a listening socket, e.g. "no free port
+    // in the range 20000 to 20001", or "" if it did.
+    std::string get_BindErrorDetail( void ) const { return _bind_error_detail; }
+
     int recv_PacketsFromChildren( std::list< PacketPtr > & ipackets,
                                   bool blocking = true ) const;
     int flush_PacketsToChildren(void) const;
@@ -121,6 +125,10 @@ class ParentNode: public virtual Error,
     int abort_ControlProtocol( struct ControlProtocol &cp );
     XPlat_Socket listening_sock_fd;
 
+    // Text of the failure to bind the listening socket, "" if there was none.
+    // Set only by the constructor, so it needs no lock.  Kept here, not in
+    // the public Error class, so that no public class changes size.
+    std::string _bind_error_detail;
 };
 
 

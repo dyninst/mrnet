@@ -161,6 +161,13 @@ class Network: public Error {
     // when there is no limit other than port 65535.
     bool get_ListeningPortRange( Port& base, unsigned int& count );
 
+    // The detail text of the failure that made creating this front end network
+    // fail, e.g. "Failed to create front-end node: no free port in the range
+    // 20000 to 20001", or "" if there is none.  get_ErrorStr() only gives the
+    // generic text for the error code.  It is set while the network is being
+    // created, before the application gets the Network, so it needs no lock.
+    std::string get_ErrorDetail( void ) const;
+
 protected:
     static const char* FindCommnodePath(void);
     
@@ -450,6 +457,14 @@ protected:
     PerfDataMgr * _perf_data;
 
     FilterInfoPtr _net_filters;
+
+    // Added last, so that nothing before it moves (see get_ErrorDetail()).
+    // Network objects are only created by the factory functions, never by
+    // application code, so growing this class does not break compiled filters.
+    std::string _error_detail;
+
+    // Like error(), and also records the formatted text for get_ErrorDetail().
+    void error_with_detail( ErrorCode e, Rank r, const char* fmt, ... );
 };
 
 } /* MRN namespace */
