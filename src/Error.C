@@ -25,8 +25,15 @@ ErrorDef errors[] = {
 
 void Error::error( ErrorCode e, Rank, const char * fmt, ... ) const
 {
-    // On the stack, not static: this is called from several threads, which
-    // must not format into the same buffer.
+    // The buffer is on the stack, not static, so that two threads can raise
+    // an error at the same time without overwriting each other's text.  They
+    // do: every connection to a parent or child has its own send thread and
+    // receive thread (PeerNode::send_thread_main() and recv_thread_main()),
+    // which raise ERR_PACKING while they encode and decode packets, and the
+    // event detection thread and the application's threads, which share the
+    // Network, raise errors as well.  The message printed below is what a
+    // user has to go on when a tree breaks, and with a shared buffer it could
+    // be a mix of two messages, or change while it is being printed.
     char buf[1024];
 
     MRN_errno = e;

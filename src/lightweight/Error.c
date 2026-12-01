@@ -22,8 +22,14 @@ ErrorDef errors[] = {
 
 void error(ErrorCode e, Rank UNUSED(r), const char* fmt, ... )
 {
-    // On the stack, not static: with --enable-ltwt-threadsafe this is called
-    // from several threads, which must not format into the same buffer.
+    // The buffer is on the stack, not static, so that two threads can raise
+    // an error at the same time without overwriting each other's text.  A
+    // library built with --enable-ltwt-threadsafe lets several application
+    // threads share a Network_t (its operations take locks), so one thread can
+    // be sending while another receives, and both can raise ERR_PACKING from
+    // the packet and message encoding and decoding.  With a shared buffer the
+    // text passed to perror() could be a mix of two messages, or change while
+    // it is being printed.
     char buf[1024];
 
 #ifndef os_windows
