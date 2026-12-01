@@ -36,14 +36,18 @@ void Error::error( ErrorCode e, Rank, const char * fmt, ... ) const
     vsnprintf( buf, sizeof(buf), fmt, arglist );
     va_end( arglist );
 
+    // Print with the text of e, not through perror(): perror() reads
+    // MRN_errno, which another thread using the same object (a Network is
+    // shared by threads) can change after we set it above, and the message
+    // would then be printed under the name of the other error.
     ErrorResponse resp = errors[e].response;
     switch( resp ) {
     case ERR_ABORT:
-        perror( buf );
+        mrn_dbg( 1, mrn_printf(FLF, stderr, "%s: %s\n", errors[e].msg, buf) );
         //TODO: really abort? exit(-1);
         break;
     case ERR_ALERT:
-        perror( buf );
+        mrn_dbg( 1, mrn_printf(FLF, stderr, "%s: %s\n", errors[e].msg, buf) );
         //TODO: really report? Event::new_Event( ERROR_EVENT, e, r, string(buf) );
         break;
     default:
