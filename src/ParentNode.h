@@ -45,7 +45,8 @@ class ParentNode: public virtual Error,
     virtual ~ParentNode(void);
 
     // Why the constructor could not bind a listening socket, e.g. "no free port
-    // in the range 20000 to 20001", or "" if it did.
+    // in the range 20000 to 20001" or "invalid MRNET_PORT_BASE 'abc': ...", or
+    // "" if it did.
     std::string get_BindErrorDetail( void ) const { return _bind_error_detail; }
 
     int recv_PacketsFromChildren( std::list< PacketPtr > & ipackets,

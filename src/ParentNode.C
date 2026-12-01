@@ -54,8 +54,18 @@ ParentNode::ParentNode( Network* inetwork,
 
         Port portBase = UnknownPort;
         unsigned int portCount = 0;
-        if( useListeningPortRange &&
-            inetwork->get_ListeningPortRange( portBase, portCount ) ) {
+        std::string rangeError;
+        bool haveRange = useListeningPortRange &&
+            inetwork->get_ListeningPortRange( portBase, portCount, &rangeError );
+        if( ! rangeError.empty() ) {
+            // A setting of the range is invalid.  Fail, naming it, rather than
+            // let the OS assign the port, which would silently defeat the
+            // range the user asked for.
+            _bind_error_detail = rangeError;
+            error( ERR_SYSTEM, _rank, "%s", rangeError.c_str() );
+            return;
+        }
+        if( haveRange ) {
             // A listening port range was requested (to keep MRNet's ports
             // inside a firewall window): listen on its first free port, and
             // fail, naming the range, if there is none.  We do not fall back

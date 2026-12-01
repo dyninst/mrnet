@@ -16,6 +16,7 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include <unistd.h>
 
 #include <map>
@@ -97,11 +98,70 @@ static int test_busy_range( const char* topology, const char* backend_exe )
     return rc;
 }
 
+// A setting of the range is not a decimal number from 0 to 65535: the network
+// must not be created (the OS must not silently pick the ports instead), and
+// the error must name the setting and its value.  If in_env is true the bad
+// value comes through the environment, otherwise through the attrs map.
+static int test_invalid_setting( const char* topology, const char* backend_exe,
+                                 const char* name, const char* value,
+                                 bool in_env, unsigned int good_base )
+{
+    char good_base_str[16];
+    snprintf( good_base_str, sizeof(good_base_str), "%u", good_base );
+
+    // An invalid count needs a valid base to be looked at.
+    bool bad_base = ( strcmp( name, "MRNET_PORT_BASE" ) == 0 );
+    std::map< std::string, std::string > attrs;
+    if( in_env ) {
+        if( ! bad_base )
+            setenv( "MRNET_PORT_BASE", good_base_str, 1 );
+        setenv( name, value, 1 );
+    }
+    else {
+        if( ! bad_base )
+            attrs["MRNET_PORT_BASE"] = good_base_str;
+        attrs[name] = value;
+    }
+
+    const char* dummy_argv = NULL;
+    Network* net = Network::CreateNetworkFE( topology, backend_exe,
+                                             &dummy_argv, &attrs );
+    unsetenv( "MRNET_PORT_BASE" );
+    unsetenv( "MRNET_PORT_COUNT" );
+
+    int rc = 0;
+    if( net == NULL || ! net->has_Error() ) {
+        fprintf( stdout, "Invalid setting test failure: network created with "
+                 "%s='%s' (%s)\n", name, value, in_env ? "environment" : "attrs" );
+        rc = -1;
+    }
+    else {
+        std::string detail = net->get_ErrorDetail();
+        std::string expected = std::string( "invalid " ) + name + " '" + value + "'";
+        if( detail.find( expected ) == std::string::npos ) {
+            fprintf( stdout, "Invalid setting test failure: error detail is "
+                     "\"%s\", expected it to contain \"%s\"\n",
+                     detail.c_str(), expected.c_str() );
+            rc = -1;
+        }
+        else {
+            fprintf( stdout, "Invalid setting test (%s): got the expected "
+                     "error \"%s\"\n", in_env ? "environment" : "attrs",
+                     detail.c_str() );
+        }
+    }
+
+    if( net != NULL )
+        delete net;
+    return rc;
+}
+
 // How the range reaches MRNet.
 enum RangeSource {
     FROM_ATTRS,         // in the attrs map only
     FROM_ENVIRONMENT,   // in the environment only
-    ATTRS_OVER_ENV      // in the attrs map, with a different range in the environment
+    ATTRS_OVER_ENV,     // in the attrs map, with a different range in the environment
+    ATTRS_LEADING_ZERO  // in the attrs map, base written with a leading zero
 };
 
 // The range is free: the front end and the comm processes must listen on
@@ -112,7 +172,9 @@ static int test_free_range( const char* topology, const char* backend_exe,
 {
     char base_str[16];
     char count_str[16];
-    snprintf( base_str, sizeof(base_str), "%u", base );
+    // A leading zero must not make the base octal: 020345 is 20345 here.
+    snprintf( base_str, sizeof(base_str),
+              source == ATTRS_LEADING_ZERO ? "0%u" : "%u", base );
     snprintf( count_str, sizeof(count_str), "%u", count );
     std::map< std::string, std::string > attrs;
     if( source != FROM_ENVIRONMENT ) {
@@ -172,7 +234,8 @@ static int test_free_range( const char* topology, const char* backend_exe,
     }
 
     static const char* const source_name[] =
-        { "attrs", "environment", "attrs over environment" };
+        { "attrs", "environment", "attrs over environment",
+          "attrs, base with a leading zero" };
     if( rc == 0 )
         fprintf( stdout, "Free range test (%s): %d listening nodes, all in "
                  "the range %u to %u\n", source_name[source], num_parents,
@@ -219,6 +282,31 @@ int main( int argc, char** argv )
         rc = -1;
     if( test_free_range( argv[1], argv[2], base + 200, count,
                          ATTRS_OVER_ENV ) == -1 )
+        rc = -1;
+    if( test_free_range( argv[1], argv[2], base + 300, count,
+                         ATTRS_LEADING_ZERO ) == -1 )
+        rc = -1;
+
+    // Settings that are not decimal numbers from 0 to 65535 are errors, not
+    // reasons to let the OS pick the ports.
+    static const char* const bad_values[] =
+        { "abc", "-1", "2000x", "", "70000", "65536", " 20000", "+20000" };
+    for( size_t i = 0; i < sizeof(bad_values)/sizeof(bad_values[0]); i++ ) {
+        if( test_invalid_setting( argv[1], argv[2], "MRNET_PORT_BASE",
+                                  bad_values[i], false, base ) == -1 )
+            rc = -1;
+    }
+    if( test_invalid_setting( argv[1], argv[2], "MRNET_PORT_BASE", "abc",
+                              true, base ) == -1 )
+        rc = -1;
+    if( test_invalid_setting( argv[1], argv[2], "MRNET_PORT_COUNT", "abc",
+                              false, base ) == -1 )
+        rc = -1;
+    if( test_invalid_setting( argv[1], argv[2], "MRNET_PORT_COUNT", "70000",
+                              false, base ) == -1 )
+        rc = -1;
+    if( test_invalid_setting( argv[1], argv[2], "MRNET_PORT_COUNT", "-1",
+                              true, base ) == -1 )
         rc = -1;
 
     fflush( stdout );

@@ -9,6 +9,7 @@
 #include <vector>
 #include <algorithm>
 #include <stdarg.h>
+#include <errno.h>
 #include <sys/types.h>
 #ifndef os_windows
 #include <sys/socket.h>
@@ -514,23 +515,53 @@ int Network::broadcast_ShutDown(void)
     return rc;
 }
 
-bool Network::get_ListeningPortRange( Port& base, unsigned int& count )
+// Parse a port setting: a decimal number from 0 to 65535 and nothing else.
+// strtoul() alone is not enough: with base 0 it reads "020000" as octal, and it
+// accepts a leading '-' or '+', leading blanks, and trailing characters.
+static bool parse_port_setting( const std::string& str, unsigned long& value )
 {
+    if( str.empty() )
+        return false;
+    for( size_t i = 0; i < str.size(); i++ ) {
+        if( str[i] < '0' || str[i] > '9' )
+            return false;
+    }
+    errno = 0;
+    value = strtoul( str.c_str(), NULL, 10 );
+    return ( errno == 0 && value <= 65535 );
+}
+
+bool Network::get_ListeningPortRange( Port& base, unsigned int& count,
+                                      std::string* error )
+{
+    if( error != NULL )
+        error->clear();
+
     std::map< net_settings_key_t, std::string >::const_iterator b =
         _network_settings.find( MRNET_PORT_BASE );
     if( b == _network_settings.end() )
         return false;
-    unsigned long ibase = strtoul( b->second.c_str(), NULL, 0 );
-    if( ibase == 0 || ibase > 65535 )
+
+    unsigned long ibase = 0;
+    if( ! parse_port_setting( b->second, ibase ) ) {
+        if( error != NULL )
+            *error = "invalid MRNET_PORT_BASE '" + b->second +
+                     "': expected a decimal number from 0 to 65535";
+        return false;
+    }
+    if( ibase == 0 )   // 0 means no range, as when the setting is not given
         return false;
 
     unsigned long icount = 0;
     std::map< net_settings_key_t, std::string >::const_iterator c =
         _network_settings.find( MRNET_PORT_COUNT );
-    if( c != _network_settings.end() )
-        icount = strtoul( c->second.c_str(), NULL, 0 );
-    if( icount > 65535 )
-        icount = 65535;
+    if( c != _network_settings.end() &&
+        ! parse_port_setting( c->second, icount ) ) {
+        if( error != NULL )
+            *error = "invalid MRNET_PORT_COUNT '" + c->second +
+                     "': expected a decimal number from 0 to 65535";
+        return false;
+    }
 
     base = (Port) ibase;
     count = (unsigned int) icount;

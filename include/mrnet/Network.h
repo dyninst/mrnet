@@ -164,10 +164,16 @@ class Network: public Error {
     void add_Callbacks();
 
     // The listening port range from the MRNET_PORT_BASE and MRNET_PORT_COUNT
-    // settings.  Returns false if no range is configured (no base port, or an
-    // invalid one), in which case the OS assigns listening ports.  count is 0
-    // when there is no limit other than port 65535.
-    bool get_ListeningPortRange( Port& base, unsigned int& count );
+    // settings.  Both are decimal numbers from 0 to 65535.  Returns true, with
+    // the range in base and count, if a range is configured; count is 0 when
+    // there is no limit other than port 65535.  Returns false if no range is
+    // configured (no base, or a base of 0), in which case the OS assigns
+    // listening ports; the count is ignored then.  Returns false too if a
+    // setting is invalid; that is the only case where error is not left empty
+    // (if error is not NULL), so that a caller can fail instead of silently
+    // letting the OS assign the ports.
+    bool get_ListeningPortRange( Port& base, unsigned int& count,
+                                 std::string* error=NULL );
 
 protected:
     static const char* FindCommnodePath(void);
