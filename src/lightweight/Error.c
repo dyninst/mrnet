@@ -22,7 +22,9 @@ ErrorDef errors[] = {
 
 void error(ErrorCode e, Rank UNUSED(r), const char* fmt, ... )
 {
-    static char buf[1024];
+    // On the stack, not static: with --enable-ltwt-threadsafe this is called
+    // from several threads, which must not format into the same buffer.
+    char buf[1024];
 
 #ifndef os_windows
     ErrorResponse resp = errors[e].response;
@@ -32,7 +34,7 @@ void error(ErrorCode e, Rank UNUSED(r), const char* fmt, ... )
 
     va_list arglist;
     va_start(arglist, fmt);
-    vsnprintf(buf, (size_t)1024, fmt, arglist);
+    vsnprintf(buf, sizeof(buf), fmt, arglist);
     va_end(arglist);
 
     switch(resp) {
