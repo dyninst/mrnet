@@ -161,7 +161,8 @@ enum RangeSource {
     FROM_ATTRS,         // in the attrs map only
     FROM_ENVIRONMENT,   // in the environment only
     ATTRS_OVER_ENV,     // in the attrs map, with a different range in the environment
-    ATTRS_LEADING_ZERO  // in the attrs map, base written with a leading zero
+    ATTRS_LEADING_ZERO, // in the attrs map, base written with a leading zero
+    ATTRS_BASE_ONLY     // only a base in the attrs map, a count of 1 in the environment
 };
 
 // The range is free: the front end and the comm processes must listen on
@@ -179,11 +180,19 @@ static int test_free_range( const char* topology, const char* backend_exe,
     std::map< std::string, std::string > attrs;
     if( source != FROM_ENVIRONMENT ) {
         attrs["MRNET_PORT_BASE"] = base_str;
-        attrs["MRNET_PORT_COUNT"] = count_str;
+        // The attrs give the range as a pair, so a count left in the
+        // environment must not be mixed with a base from the attrs.
+        if( source != ATTRS_BASE_ONLY )
+            attrs["MRNET_PORT_COUNT"] = count_str;
     }
     if( source == FROM_ENVIRONMENT ) {
         setenv( "MRNET_PORT_BASE", base_str, 1 );
         setenv( "MRNET_PORT_COUNT", count_str, 1 );
+    }
+    else if( source == ATTRS_BASE_ONLY ) {
+        // A count of 1 would leave no port for the comm processes if it were
+        // taken from the environment.
+        setenv( "MRNET_PORT_COUNT", "1", 1 );
     }
     else if( source == ATTRS_OVER_ENV ) {
         // A range that must be ignored because the attrs give one.
@@ -235,7 +244,8 @@ static int test_free_range( const char* topology, const char* backend_exe,
 
     static const char* const source_name[] =
         { "attrs", "environment", "attrs over environment",
-          "attrs, base with a leading zero" };
+          "attrs, base with a leading zero",
+          "attrs with a base only, environment with a count" };
     if( rc == 0 )
         fprintf( stdout, "Free range test (%s): %d listening nodes, all in "
                  "the range %u to %u\n", source_name[source], num_parents,
@@ -285,6 +295,9 @@ int main( int argc, char** argv )
         rc = -1;
     if( test_free_range( argv[1], argv[2], base + 300, count,
                          ATTRS_LEADING_ZERO ) == -1 )
+        rc = -1;
+    if( test_free_range( argv[1], argv[2], base + 400, count,
+                         ATTRS_BASE_ONLY ) == -1 )
         rc = -1;
 
     // Settings that are not decimal numbers from 0 to 65535 are errors, not

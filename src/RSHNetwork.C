@@ -214,12 +214,15 @@ RSHNetwork::RSHNetwork( const std::map< std::string, std::string >* iattrs )
     char* envval;
     // Likewise the listening port range: the attributes win, then the
     // environment (which is also where the XT network reads MRNET_PORT_BASE).
-    if( _network_settings.find(MRNET_PORT_BASE) == _network_settings.end() ) {
+    // The two settings are one range, so they come from one place: the
+    // environment is only looked at when the attributes give neither.
+    // Mixing them (a base from the attributes and a count left over in the
+    // environment) would give a range nobody asked for.
+    if( _network_settings.find(MRNET_PORT_BASE) == _network_settings.end() &&
+        _network_settings.find(MRNET_PORT_COUNT) == _network_settings.end() ) {
         envval = getenv( "MRNET_PORT_BASE" );
         if( envval != NULL )
             _network_settings[ MRNET_PORT_BASE ] = std::string( envval );
-    }
-    if( _network_settings.find(MRNET_PORT_COUNT) == _network_settings.end() ) {
         envval = getenv( "MRNET_PORT_COUNT" );
         if( envval != NULL )
             _network_settings[ MRNET_PORT_COUNT ] = std::string( envval );
