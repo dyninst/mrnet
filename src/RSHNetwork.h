@@ -14,6 +14,9 @@ class RSHNetwork : public Network
  protected:
     void init_NetSettings(void);
 
+    // The RSH front end and comm processes listen in the port range.
+    virtual bool uses_ListeningPortRange(void) const { return true; }
+
     virtual bool Instantiate( ParsedGraph* parsed_graph,
                               const char* mrn_commnode_path,
                               const char* ibackend_exe,

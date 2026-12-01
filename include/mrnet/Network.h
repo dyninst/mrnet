@@ -256,6 +256,13 @@ protected:
     std::map< net_settings_key_t, std::string >& get_SettingsMap();
     virtual void init_NetSettings(void);
 
+    // True for a network type whose nodes listen in the port range given by
+    // get_ListeningPortRange(); only the RSH network does.  The XT and CTI
+    // networks take MRNET_PORT_BASE as the port of their topology, and LIBI
+    // ignores it.  Declared after the other virtual methods, so that no slot
+    // of the virtual table moves.
+    virtual bool uses_ListeningPortRange(void) const { return false; }
+
     int get_StartupTimeout(void);
     void set_StartupTimeout( int new_timeout );
 

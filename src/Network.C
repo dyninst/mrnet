@@ -1016,10 +1016,13 @@ void Network::init_FrontEnd( const char * itopology,
     if( ! get_LocalFrontEndNode()->waitfor_SubTreeInitDoneReports() ) {
         // A comm process that finds no free port in the listening port range
         // exits without telling us, so the likely cause of the timeout is worth
-        // naming when a range is configured.
+        // naming when a range is configured.  Only the RSH network uses the
+        // range; on the others the hint would blame a range that no comm
+        // process listened in.
         Port range_base;
         unsigned int range_count;
-        if( get_ListeningPortRange( range_base, range_count ) ) {
+        if( uses_ListeningPortRange() &&
+            get_ListeningPortRange( range_base, range_count ) ) {
             error_with_detail( ERR_INTERNAL, rootRank,
                 "waitfor_SubTreeInitDoneReports() failed; if a comm process "
                 "found no free port in the range %u to %u, it exited without "
