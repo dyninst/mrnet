@@ -143,6 +143,14 @@ class Network: public Error {
     /* Turn Fault Recovery ON or OFF*/
     bool set_FailureRecovery( bool enable_recovery );
 
+    /* Detail text of a failed front end network creation */
+    // The detail text of the failure that made creating this front end network
+    // fail, e.g. "Failed to create front-end node: no free port in the range
+    // 20000 to 20001", or "" if there is none.  get_ErrorStr() only gives the
+    // generic text for the error code.  It is set while the network is being
+    // created, before the application gets the Network, so it needs no lock.
+    std::string get_ErrorDetail( void ) const;
+
     // END MRNET API
 
     virtual ~Network( );
@@ -160,13 +168,6 @@ class Network: public Error {
     // invalid one), in which case the OS assigns listening ports.  count is 0
     // when there is no limit other than port 65535.
     bool get_ListeningPortRange( Port& base, unsigned int& count );
-
-    // The detail text of the failure that made creating this front end network
-    // fail, e.g. "Failed to create front-end node: no free port in the range
-    // 20000 to 20001", or "" if there is none.  get_ErrorStr() only gives the
-    // generic text for the error code.  It is set while the network is being
-    // created, before the application gets the Network, so it needs no lock.
-    std::string get_ErrorDetail( void ) const;
 
 protected:
     static const char* FindCommnodePath(void);
