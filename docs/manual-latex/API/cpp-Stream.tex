@@ -1,6 +1,6 @@
 \subsubsection{Class Stream}\label{sec:cpp-api-reference-class-stream}
 
-Instances of Stream are network specific, so their creation methods are functions of an instantiated Network object. The corresponding lightweight backend API class is ``Class Stream'' (Section~\ref{sec:c-api-reference-class-stream}).
+Instances of Stream are network specific, so their creation methods are functions of an instantiated Network object. The corresponding lightweight backend API class is \secref{sec:c-api-reference-class-stream}.
 
 MRNet provides two types of streams, homegenous and heterogeneous. Homogenous streams use the same filters at every process participating in the stream, while heterogeneous streams allow for different filters to be used at different processes.
 
@@ -73,7 +73,7 @@ int Stream::send( PacketPtr & pkt );
 
 \apidesc{\code{tag} is an integer that identifies the data in the packet.}
 
-\apidesc{\code{format\_string} is a format string describing the data in the packet (See Appendix~\ref{app:format-strings} for a full description).}
+\apidesc{\code{format\_string} is a format string describing the data in the packet (See \appref{app:format-strings} for a full description).}
 
 \apidesc{\code{data} is an array of pointers to individual data items; the format string indicates the type of data pointed to by each array index.}
 
@@ -142,7 +142,7 @@ bool Stream::enable_PerformanceData(
     perfdata_metric_t metric,
     perfdata_context_t context );
 \end{apient}
-\apidesc{\code{Stream::enable\_PerformanceData} starts recording performance data for the specified \code{metric} type for the given \code{context}. Returns true on success, false otherwise. Appendix~\ref{app:mrnet-stream-performance-data} describes the metric and context types.}
+\apidesc{\code{Stream::enable\_PerformanceData} starts recording performance data for the specified \code{metric} type for the given \code{context}. Returns true on success, false otherwise. \appref{app:mrnet-stream-performance-data} describes the metric and context types.}
 
 \begin{apient}
 bool Stream::disable_PerformanceData(

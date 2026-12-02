@@ -83,3 +83,46 @@
 %% Table columns: ragged right, so a narrow column of identifiers does not
 %% have to be justified.
 \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+\makeatletter
+
+%% Appendices are headed "Appendix A: Title" and their sections "A.1: Title",
+%% in the text and in the table of contents, as in the FrameMaker manual.
+%% \@seccntformat has to be expandable (hyperref expands it in an \edef), so
+%% the prefix is looked up by level name: \mrnet@appprefix@section exists,
+%% and \csname turns the others into \relax.
+\newcommand{\mrnet@appprefix@section}{\appendixname~}
+\newcommand{\mrnet@appnumberline}[1]{\appendixname~#1:\enspace}
+\newcommand{\mrnetappendixtoc}{%
+  \let\mrnet@l@section\l@section
+  \renewcommand{\l@section}[2]{\mrnet@l@section{\let\numberline\mrnet@appnumberline ##1}{##2}}}
+\g@addto@macro\appendix{%
+  \renewcommand{\@seccntformat}[1]{%
+    \csname mrnet@appprefix@#1\endcsname\csname the#1\endcsname:\enspace}%
+  \addtocontents{toc}{\protect\mrnetappendixtoc}}
+
+%% Figures and tables are listed in the table of contents, under the section
+%% that holds them.  The number is expanded at the caption: the entry is
+%% written when the page is shipped out, by which time a later float may
+%% have moved the counter on.
+\newcommand*{\l@captionentry}{\@dottedtocline{2}{3.8em}{3.2em}}
+%% Their PDF bookmarks sit at subsection level, so that one directly under
+%% an appendix is not two levels below its parent.
+\newcommand*{\toclevel@captionentry}{2}
+\newcommand{\mrnet@captiontoc}[3]{%
+  \begingroup
+  \edef\x{\endgroup\noexpand\addcontentsline{toc}{captionentry}%
+    {#1 #2: \unexpanded{#3}}}\x}
+\newcommand{\figurecaption}[1]{\caption{#1}\mrnet@captiontoc{\figurename}{\thefigure}{#1}}
+\newcommand{\tablecaption}[1]{\caption{#1}\mrnet@captiontoc{\tablename}{\thetable}{#1}}
+
+\makeatother
+
+%% Cross-references, worded as the FrameMaker manual worded them: a section
+%% by its title and page, an appendix by its letter, title and page.
+\newcommand{\secref}[1]{``\nameref{#1}'' on page~\pageref{#1}}
+\newcommand{\appref}[1]{Appendix~\ref{#1}: ``\nameref{#1}'' on page~\pageref{#1}}
+\newcommand{\figref}[1]{Figure~\ref{#1}}
+\newcommand{\tabref}[1]{Table~\ref{#1} on page~\pageref{#1}}
+%% An API entry, by the name of what it declares.
+\newcommand{\apiref}[2]{``\code{#2}'' on page~\pageref{#1}}

@@ -1,6 +1,6 @@
 \subsubsection{Class Network}\label{sec:cpp-api-reference-class-network}
 
-The corresponding lightweight backend API class is ``Class Network'' (Section~\ref{sec:c-api-reference-class-network}).
+The corresponding lightweight backend API class is \secref{sec:c-api-reference-class-network}.
 
 \begin{apient}
 Network * Network::CreateNetworkFE(
@@ -15,7 +15,7 @@ Network * Network::CreateNetworkFE(
 
 \apidesc{\code{backend\_exe} is the path to the executable to be used for the application's back-end processes. \code{backend\_argv} is a null terminated list of arguments to pass to the back-end application upon creation (NOTE: \code{backend\_argv} shoud not contain the executable). If \code{backend\_exe} is NULL, no back-end processes will be started, and the leaves of the topology specified by topology will be instances of \code{mrnet\_commnode}.}
 
-\apidesc{attrs is a pointer to a map of attribute-value string pairs. attrs allows front-ends to programatically set the values to use for the MRNet and XPlat environment variables (see Table~\ref{tab:environment-variables-and-network-attributes}) -- MRNet will only query the environment for settings not given via attrs. On Cray XT, when communication or back-end processes of the MRNet tree are to be co-located with application processes, attrs must contain a string pair that provides either the ``CRAY\_ALPS\_APID'' or ``CRAY\_ALPS\_APRUN\_PID'' attribute value (see Table~\ref{tab:environment-variables-and-network-attributes} for a description of these attributes).}
+\apidesc{attrs is a pointer to a map of attribute-value string pairs. attrs allows front-ends to programatically set the values to use for the MRNet and XPlat environment variables (see \tabref{tab:environment-variables-and-network-attributes}) -- MRNet will only query the environment for settings not given via attrs. On Cray XT, when communication or back-end processes of the MRNet tree are to be co-located with application processes, attrs must contain a string pair that provides either the ``CRAY\_ALPS\_APID'' or ``CRAY\_ALPS\_APRUN\_PID'' attribute value (see \tabref{tab:environment-variables-and-network-attributes} for a description of these attributes).}
 
 \apidesc{\code{rank\_backends} indicates whether the back-end process ranks should begin at 0, similar to MPI rank numbering, and defaults to true.}
 
@@ -143,7 +143,7 @@ int Network::send(
     int tag,
     const char * format_string, ... );
 \end{apient}
-\apidesc{\code{Network::send} is used to singlecast a packet from the front-end to a specific back-end. \code{be} is the rank of the back-end process. \code{tag} is an integer that identifies the data in the packet. \code{format\_string} is a format string describing the data in the packet (See Appendix~\ref{app:format-strings} for a full description.)}
+\apidesc{\code{Network::send} is used to singlecast a packet from the front-end to a specific back-end. \code{be} is the rank of the back-end process. \code{tag} is an integer that identifies the data in the packet. \code{format\_string} is a format string describing the data in the packet (See \appref{app:format-strings} for a full description.)}
 
 \apidesc{A return value of -1 indicates that the Network has experienced a terminal failure, and further attempts to send or receive data on the Network will fail. The return value 0 indicates a packet has been sent successfully.}
 
@@ -154,7 +154,7 @@ bool Network::enable_PerformanceData(
     perfdata_metric_t metric,
     perfdata_context_t context );
 \end{apient}
-\apidesc{\code{Network::enable\_PerformanceData} uses \code{Stream::enable\_PerformanceData} to start the recording of performance data of the specified \code{metric} type for the given \code{context} on all streams. Returns true on success, false otherwise. Appendix~\ref{app:mrnet-stream-performance-data} describes the supported metric and context types. See \code{Stream::enable\_PerformanceData} for additional details.}
+\apidesc{\code{Network::enable\_PerformanceData} uses \code{Stream::enable\_PerformanceData} to start the recording of performance data of the specified \code{metric} type for the given \code{context} on all streams. Returns true on success, false otherwise. \appref{app:mrnet-stream-performance-data} describes the supported metric and context types. See \code{Stream::enable\_PerformanceData} for additional details.}
 
 \begin{apient}
 bool Network::disable_PerformanceData(

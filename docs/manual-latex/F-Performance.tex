@@ -39,10 +39,10 @@ Contexts specify when to record data. The supported contexts are:
 
 * \code{PERFDATA\_CTX\_NONE} : when data is collected
 
-Table~\ref{tab:metric-context-compatibility-matrix} shows which metrics are valid for a given context. When a metric is valid for only \code{CTX\_FILT\_OUT}, the metric is actually recorded through a combination of measurements at \code{CTX\_FILT\_IN} and \code{CTX\_FILT\_OUT}. When a metric is valid for only \code{CTX\_NONE}, the data is only recorded at the time it is collected. An example MRNet application that makes use of the Stream performance data collection facilities is provided in \code{\$MRNET\_ROOT\slash{}Examples\slash{}PerformanceData}.
+\tabref{tab:metric-context-compatibility-matrix} shows which metrics are valid for a given context. When a metric is valid for only \code{CTX\_FILT\_OUT}, the metric is actually recorded through a combination of measurements at \code{CTX\_FILT\_IN} and \code{CTX\_FILT\_OUT}. When a metric is valid for only \code{CTX\_NONE}, the data is only recorded at the time it is collected. An example MRNet application that makes use of the Stream performance data collection facilities is provided in \code{\$MRNET\_ROOT\slash{}Examples\slash{}PerformanceData}.
 
 \begin{longtable}{|L{0.20\linewidth}|L{0.16\linewidth}|L{0.16\linewidth}|L{0.16\linewidth}|L{0.16\linewidth}|}
-\caption{Metric-Context Compatibility Matrix}\label{tab:metric-context-compatibility-matrix}\\
+\tablecaption{Metric-Context Compatibility Matrix}\label{tab:metric-context-compatibility-matrix}\\
 \hline
  & CTX\_SEND\newline CTX\_RECV & CTX\_FILT\_IN\newline CTX\_SYNCFILT\_IN & CTX\_FILT\_OUT\newline CTX\_SYNCFILT\_OUT & CTX\_NONE \\ \hline
 MET\_NUM\_BYTES & yes & yes & yes & no \\ \hline

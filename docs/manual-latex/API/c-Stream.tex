@@ -21,7 +21,7 @@ int Stream_send(
     int tag,
     const char * format_string, ... );
 \end{apient}
-\apidesc{This method sends data on \code{stream}. \code{tag} is an integer that identifies the data to be sent by the stream. \code{format\_string} is a format string describing the types of the data elements (see Appendix~\ref{app:format-strings} for a full description.) On success, \code{Stream\_send} returns 0; on failure, -1.}
+\apidesc{This method sends data on \code{stream}. \code{tag} is an integer that identifies the data to be sent by the stream. \code{format\_string} is a format string describing the types of the data elements (see \appref{app:format-strings} for a full description.) On success, \code{Stream\_send} returns 0; on failure, -1.}
 
 \apidesc{NOTE: \code{tag} must have a value greater than or equal to the constant \code{FirstApplicationTag} defined by MRNet (\code{\#include "mrnet\_lightweight\slash{}Types.h"}). Tag values less than \code{FirstApplicationTag} are reserved for internal MRNet use.}
 

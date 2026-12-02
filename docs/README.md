@@ -86,4 +86,10 @@ past the right margin.  The checks report; they do not fail the build.
   code that belongs to the API entry above it; `style=plain` turns off the C++
   highlighting, for topology files and shell commands.
 - Label a section `sec:...` (`app:...` in an appendix), a figure `fig:...` and
-  a table `tab:...`, and refer to it with `\ref`.
+  a table `tab:...`.  Refer to them with `\secref`, `\appref`, `\figref` and
+  `\tabref`, which word the reference as the FrameMaker manual did
+  ("“C++ API Reference” on page 7", "Appendix E: “Format Strings” on page 37",
+  "Figure 1", "Table 3 on page 39"), and to an API entry with
+  `\apiref{label}{name}`.
+- Caption a figure with `\figurecaption` and a table with `\tablecaption`:
+  they also list it in the table of contents, under its section.
