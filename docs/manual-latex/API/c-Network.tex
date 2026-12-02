@@ -38,9 +38,9 @@ Rank Network_get_LocalRank( Network_t * network );
 \begin{apient}
 int Network_recv(
     Network_t * network,
-    int otag,
+    int * otag,
     Packet_t * packet,
-    Stream_t * stream );
+    Stream_t ** stream );
 \end{apient}
 \apidesc{\code{Network\_recv} is used to invoke a blocking stream-anonymous receive operation. Any packet available (i.e., addressed to any stream) will be returned in roughly FIFO order.}
 
@@ -51,9 +51,9 @@ int Network_recv(
 \begin{apient}
 int Network_recv_nonblock(
     Network_t * network,
-    int otag,
+    int * otag,
     Packet_t * packet,
-    Stream_t * stream );
+    Stream_t ** stream );
 \end{apient}
 \apidesc{\code{Network\_recv\_nonblock} is used to invoke a non-blocking stream-anonymous receive operation. Any packet available (i.e., addressed to any stream) will be returned in roughly FIFO order.}
 

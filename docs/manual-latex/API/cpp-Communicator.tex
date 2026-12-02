@@ -19,7 +19,7 @@ Communicator * Network::new_Communicator(
 \apidesc{This method returns a pointer to a new Communicator object that contains the provided set of end-points.}
 
 \begin{apient}
-Communicator * Network::new_Communicator( std::set< Rank > & endpoints );
+Communicator * Network::new_Communicator( const std::set< Rank > & endpoints );
 \end{apient}
 \apidesc{This method returns a pointer to a new Communicator object that contains the set of end-points corresponding to processes whose ranks are provided in the passed set.}
 
