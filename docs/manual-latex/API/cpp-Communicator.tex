@@ -1,0 +1,63 @@
+\subsubsection{Class Communicator}\label{sec:cpp-api-reference-class-communicator}
+
+Instances of Communicator are network specific, so their creation methods are functions of an instantiated Network object. There is no corresponding lightweight backend class.
+
+\begin{apient}
+Communicator * Network::new_Communicator();
+\end{apient}
+\apidesc{This method returns a pointer to a new Communicator object. The object contains no end-points. Use \code{Communicator::add\_EndPoint} to populate the communicator.}
+
+\begin{apient}
+Communicator * Network::new_Communicator( Communicator & comm );
+\end{apient}
+\apidesc{This method returns a pointer to a new Communicator object that contains the same set of end-points contained in \code{comm}.}
+
+\begin{apient}
+Communicator * Network::new_Communicator(
+    std::set< CommunicationNode * > & endpoints );
+\end{apient}
+\apidesc{This method returns a pointer to a new Communicator object that contains the provided set of end-points.}
+
+\begin{apient}
+Communicator * Network::new_Communicator( std::set< Rank > & endpoints );
+\end{apient}
+\apidesc{This method returns a pointer to a new Communicator object that contains the set of end-points corresponding to processes whose ranks are provided in the passed set.}
+
+\begin{apient}
+Communicator * Network::get_BroadcastCommunicator( );
+\end{apient}
+\apidesc{This method returns a pointer to a broadcast Communicator containing all the end-points available in the system at the time the function is called.}
+
+\apidesc{Multiple calls to this method return the same pointer to the Communicator object created at network instantiation. If the network topology changes, as can occur when starting back-ends separately, the object will be updated to reflect the additions or deletions. This object should not be deleted.}
+
+\begin{apient}
+bool Communicator::add_EndPoint( Rank ep_rank );
+\end{apient}
+\apidesc{This method is used to add an existing end-point with rank \code{ep\_rank} to the set contained by this Communicator.}
+
+\apidesc{If the set of end-points in the communicator already contains the new end-point, the function returns success. This method fails if there exists no end-point defined by \code{ep\_rank}. This method returns true on success, false on failure.}
+
+\begin{apient}
+bool Communicator::add_EndPoint( CommunicationNode * endpoint );
+\end{apient}
+\apidesc{This method is similar to add\_EndPoint above except that it takes a pointer to a CommunicationNode object instead of a rank. Success and failure conditions are exactly as stated above. This method returns true on success and false on failure.}
+
+\begin{apient}
+const std::set< CommunicationNode * > & Communicator::get_EndPoints( );
+\end{apient}
+\apidesc{Returns a reference to the set of CommunicationNode pointers comprising the end-points in the communicator.}
+
+\begin{apient}
+std::string CommunicationNode::get_HostName( );
+\end{apient}
+\apidesc{Returns a character string identifying the hostname of the end-point represented by this CommunicationNode.}
+
+\begin{apient}
+Port CommunicationNode::get_Port( );
+\end{apient}
+\apidesc{Returns the listening port of the end-point represented by this CommunicationNode.}
+
+\begin{apient}
+Rank CommunicationNode::get_Rank( );
+\end{apient}
+\apidesc{Returns the rank of the end-point represented by this CommunicationNode.}

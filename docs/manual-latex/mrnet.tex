@@ -1,0 +1,37 @@
+\documentclass{article}
+
+%% The release and its date.  ../Makefile passes them from the top-level
+%% VERSION file; these defaults only apply when pdflatex is run by hand.
+\providecommand{\MRNetRelease}{unknown}
+\providecommand{\MRNetDate}{\today}
+
+\input{manual_commands.tex}
+
+\hypersetup{
+  pdftitle={MRNet API Programmer's Guide, Release \MRNetRelease},
+  pdfauthor={Paradyn Parallel Performance Tools},
+}
+
+\begin{document}
+\input{manual_frontpage.tex}
+
+\tableofcontents
+\clearpage
+
+\setcounter{secnumdepth}{3}
+
+\input{1-Introduction}
+\input{2-Abstractions}
+\input{3-SimpleExample}
+\input{4-API}
+
+\appendix
+\input{A-Building}
+\input{B-Example}
+\input{C-Topologies}
+\input{D-Filters}
+\input{E-FormatStrings}
+\input{F-Performance}
+\input{G-Settings}
+
+\end{document}

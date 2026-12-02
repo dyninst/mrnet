@@ -1,0 +1,21 @@
+\section{Format Strings}\label{app:format-strings}
+
+The table below shows the format string conversions for individual data elements of specific types. Each conversion is preceded by the `\%' character (e.g., ``\%d'').
+
+Arrays of specific types are also supported. An array can be specified by prepending `a' to the appropriate type conversion (e.g., ``\%ac'' for an array of 8-bit signed characters). Array conversions require an implicit length parameter of type uint32\_t to be passed to send() methods: e.g., \code{send("\%af", float\_array\_pointer, float\_array\_length)}. When the number of elements in the array exceeds the maximum value of uint32\_t (roughly over 4 billion elements), MRNet provides a large array conversion that can be specified by prepending `A' to the appropriate type conversion (e.g., ``\%Auc'' for an array of 8-bit unsigned characters). Large array conversions require an implicit length parameter of type uint64\_t .
+
+\begin{longtable}{|L{0.25\linewidth}|L{0.69\linewidth}|}
+\caption{Format String Conversions}\label{tab:format-string-conversions}\\
+\hline
+c & signed 8-bit character \\ \hline
+uc & unsigned 8-bit character \\ \hline
+hd & signed 16-bit decimal integer \\ \hline
+uhd & unsigned 16-bit decimal integer \\ \hline
+d & signed 32-bit decimal integer \\ \hline
+ud & unsigned 32-bit decimal integer \\ \hline
+ld & signed 64-bit decimal integer \\ \hline
+uld & unsigned 64-bit decimal integer \\ \hline
+f & single-precision floating-point number \\ \hline
+lf & double-precision floating-point number \\ \hline
+s & null-terminated character string \\ \hline
+\end{longtable}

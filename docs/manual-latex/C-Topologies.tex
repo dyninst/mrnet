@@ -1,0 +1,57 @@
+\section{Process-Tree Topologies}\label{app:process-tree-topologies}
+
+MRNet allows a tool to specify a node allocation and process connectivity tailored to its computation and communication requirements and to the system where the tool will run. Choosing an appropriate MRNet configuration can be difficult due to the complexity of the tool's own activity and its interaction with the system. This section describes how users define their own process topologies, and the \code{mrnet\_topgen} utility provided by MRNet to facilitate generation of topology specification files.
+
+\subsection{Topology File Format}\label{app:topology-file-format}
+
+The first parameter to \code{Network::CreateNetworkFE} is the name of an MRNet topology file. This file defines the topological layout of the front-end, internal, and back-end MRNet processes. In the syntax of the topology file, the hostname:id tuple represents a process with instance id running on hostname. It is important to note that the instance is used to distinguish processes on the same host, and does not reflect a port or process rank. A line in the topology file has the form:
+
+\begin{lstlisting}[style=plain]
+hostname1:0 => hostname1:1 hostname1:2 ;
+\end{lstlisting}
+
+meaning a process on hostname1 with instance id 0 has two children, with instance ids 1 and 2, running on the same host. MRNet will parse the topology file without error if the file properly defines a tree in the mathematical sense (i.e. a tree must have a single root, no cycles, full connection, and no node can be its own descendant). Please note that the hostname associated with the root of the topology must match the host where the front-end process is run, or a run-time error will occur.
+
+NOTE: A single topology specification line may span multiple physical lines to improve readability. For example:
+
+\begin{lstlisting}[style=plain]
+hostname1:0 =>
+        hostname1:1
+        hostname1:2
+        ;
+\end{lstlisting}
+
+\subsection{An Example Topology File}\label{app:an-example-topology-file}
+
+\begin{lstlisting}[style=plain]
+nutmeg:0 => c01:0 c02:0 c03:0 c04:0 ;
+c03:0 => c05:0 ;
+c04:0 => c06:0 c07:0 c08:0 c09:0 ;
+#       nutmeg
+#          |
+#       -------
+#     /  |   |  \
+#  c01  c02  c03  c04
+#             |    |
+#            c05   |
+#               -------
+#             /  |   |  \
+#          c06  c07 c08  c09
+\end{lstlisting}
+
+\subsection{Topology File Generator}\label{app:topology-file-generator}
+
+MRNet provides a topology generator program that supports generation of balanced and k-nomial topologies using simple specifications, and arbitrary topologies with a more complex specification that fully enumerates the topology fan-outs at each level of the tree. After MRNet is built, this program can be found at \code{\$MRNET\_ROOT\slash{}build\slash{}\$MRNET\_ARCH\slash{}bin\slash{}mrnet\_topgen}. The usage can be obtained by running \code{mrnet\_topgen} without arguments.
+
+The generator program uses host lists that specify the maximum number of processes to place on each host. The format for the host list is one host specification per line, where each specification is of the form hostname[:num\_slots]. If the number of process slots is not given with the host, the generator program assumes only one process should be placed on the host. Additionally, if the same hostname is given on multiple lines, the number of processes that can be placed on the host is the summation of the process slot counts for all lines. An example host list file follows:
+
+\begin{lstlisting}[style=plain]
+host1:4
+host2
+host3:2
+host2
+\end{lstlisting}
+
+The above host list file results in three hosts being available for topology process placement, with host1 having four available slots, and host2 and host3 each having two available slots. The generator program also allows users to specify different host lists for the placement of internal communication processes and back-end processes (see the \code{mrnet\_topgen} usage for more information).
+
+Some MRNet front-end programs may wish to generate a topology at run-time. To support this requirement, MRNet provides three API classes: BalancedTree, KnomialTree, and GenericTree that front-end programs may use directly to generate any topology that can be produced by \code{mrnet\_topgen}. Not surprisingly, \code{mrnet\_topgen} is built upon these classes, and its source code (\code{\$MRNET\_ROOT\slash{}tests\slash{}config\_generator.C)} can serve as a reference for front-end programs wishing to use these classes.

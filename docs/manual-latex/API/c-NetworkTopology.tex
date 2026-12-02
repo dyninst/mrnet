@@ -1,0 +1,43 @@
+\subsubsection{Class NetworkTopology}\label{sec:c-api-reference-class-networktopology}
+
+\begin{apient}
+NetworkTopology_t * Network_get_NetworkTopology( Network_t * network );
+\end{apient}
+\apidesc{Network\_get\_NetworkTopology is used to retrieve a pointer to the underlying NetworkTopology\_t instance within \code{network}. Note that in the lightweight back-end library, the information available in the NetworkTopology\_t may be a subset of the full topology.}
+
+\begin{apient}
+Node_t * NetworkTopology_find_Node(
+    NetworkTopology_t * net_top,
+    Rank node_rank );
+\end{apient}
+\apidesc{This method returns a pointer to the topology node with rank equal to \code{node\_rank}, or NULL if no match is found.}
+
+\begin{apient}
+Node_t * NetworkTopology_get_Root( NetworkTopology_t * net_top );
+\end{apient}
+\apidesc{This method returns a pointer to the root node of the tree, or NULL if not found.}
+
+\begin{apient}
+char * NetworkTopology_Node_get_HostName( Node_t * node );
+\end{apient}
+\apidesc{This method returns a string identifying the hostname of the \code{node}.}
+
+\begin{apient}
+Port NetworkTopology_Node_get_Port( Node_t * node );
+\end{apient}
+\apidesc{This method returns the listening port of the \code{node}.}
+
+\begin{apient}
+Rank NetworkTopology_Node_get_Rank( Node_t * node );
+\end{apient}
+\apidesc{This method returns the rank of the \code{node}.}
+
+\begin{apient}
+Rank NetworkTopology_Node_get_Parent( Node_t * node );
+\end{apient}
+\apidesc{This method returns the rank of the node's parent.}
+
+\begin{apient}
+unsigned int NetworkTopology_Node_find_SubTreeHeight( Node_t * node );
+\end{apient}
+\apidesc{This method returns the height of the sub-tree rooted at the \code{node}.}

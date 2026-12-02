@@ -1,0 +1,30 @@
+\section{Building and Testing MRNet}\label{app:building-and-testing-mrnet}
+
+For this discussion, \code{\$MRNET\_ROOT} is the location of the top-level directory of the MRNet distribution and \code{\$MRNET\_ARCH} is a string describing the platform (OS and architecture) as discovered by the configure process.
+
+\subsection{Supported Platforms and Compilers}\label{app:supported-platforms-and-compilers}
+
+MRNet has been developed to be highly portable; we expect it to run properly on all common Unix-based as well as Windows platforms. Please refer to the README document included with the MRNet distribution for the list of currently supported platforms.
+
+MRNet requires GNU make for building on Unix/Linux systems. Our build system attempts to use native system compilers where available. For building on Windows systems, Visual Studio 2010 solution/project files are available, as are pre-built libraries and binaries.
+
+\subsection{Configuration, Compilation, and Installation}\label{app:configuration-compilation-and-installation}
+
+Please refer to the INSTALL document included with the MRNet distribution for configuration, compilation, and installation instructions.
+
+\subsection{Testing the Code}\label{app:testing-the-code}
+
+The shell script, \code{mrnet\_tests.sh} is placed in the build/installation directory for binaries along with the other executables. This script can be used to run the MRNet test programs and check their output for errors. The script is used as follows:
+
+\begin{lstlisting}[style=plain]
+UNIX> mrnet_tests.sh { -l | -r hostfile | -a hostfile }
+            [ -f ] [ -lightweight ]
+\end{lstlisting}
+
+One of the \code{-l}, \code{-r}, or \code{-a} flags is required. The \code{-l} flag is used to run all tests using only topologies that create processes on the local machine (note: running the tests locally can take quite a while, up to 15 minutes depending on machine capabilities). The \code{-r} flag runs tests using remote machines specified in the file whose name immediately follows this flag. To run tests both locally and remotely, use the \code{-a} flag and provide a hostfile.
+
+To test MRNet's ability to dynamically load shared libraries containing filter functions, you must specify the \code{-f} flag. The \code{-lightweight} flag is used to run the tests using lightweight back-ends in addition to the standard back-ends.
+
+\subsection{Bugs, Questions, and Comments}\label{app:bugs-questions-and-comments}
+
+MRNet is maintained by the Paradyn Tools Project at the University of Wisconsin-Madison. Comments and feedback whether positive or negative are encouraged; please send to mrnet@cs.wisc.edu. Bug fixes as patches are also welcome.

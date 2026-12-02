@@ -1,0 +1,36 @@
+\section{Abstractions}\label{sec:abstractions}
+
+The MRNet distribution has two main components: \code{libmrnet}, a library that is linked into a tool's front-end and back-end components, and \code{mrnet\_commnode}, a program that runs on intermediate nodes interposed between the application front-end and back-ends. \code{libmrnet} exports an API (see Section~\ref{sec:cpp-api-reference}) that enables I/O interaction between the front-end and groups of back-ends via MRNet. The primary purpose of \code{mrnet\_commnode} is to distribute data processing functionality across multiple computer hosts and to implement efficient and scalable group communications. In addition, there is another component, \code{libmrnet\_lightweight}, which exports an API (see Section~\ref{sec:c-api-reference}) that enables I/O interaction between the front-end and groups of ``lightweight'' back-ends via MRNet. Lightweight back-ends provide a pure C implementation of the MRNet API. They also do not support loading custom filters, and by default the API cannot be used by multiple threads concurrently. There is a separately built component, \code{libmrnet\_lightweight\_r}, which is thread-safe. The following sub-sections describe the lower-level components of the MRNet API in more detail.
+
+\subsection{End-Points}\label{sec:end-points}
+
+An MRNet end-point represents a tool or application process. Specifically, they represent the back-end processes (i.e., leaf processes) in the overlay tree. The front-end can communicate in a unicast or multicast fashion with these end-points as described below.
+
+\subsection{Communicators}\label{sec:communicators}
+
+MRNet uses communicators to represent groups of end-points. Like communicators in MPI, MRNet communicators provide a handle that identifies a set of end-points for point-to-point, multicast or broadcast communications. MPI applications typically have a non-hierarchical layout of potentially identical processes. In contrast, MRNet enforces a tree-like layout of all processes, rooted at the front-end. Accordingly, MRNet communicators are created and managed by the front-end, and communication is only allowed between a front-end and its back-ends. Thus, back-ends cannot interact with each other directly using the MRNet API.
+
+\subsection{Streams}\label{sec:streams}
+
+A stream is a logical channel that connects the front-end to the end-points of a communicator. All MRNet communication uses the stream abstraction. Streams carry data packets downstream, from the front-end toward the back-ends, and upstream, from the back-ends toward the front-end. Streams are expected to carry data of a specific type, allowing data aggregation operations to be associated with a stream. The type is specified using a format string (see Appendix~\ref{app:format-strings}) similar to those used in C formatted I/O primitives (e.g., a packet whose data is described by the format string ``\code{\%d \%d \%f \%s}'' contains two integers followed by a float then a character string). MRNet expands the standard format string specification to allow for description of arrays.
+
+\subsection{Filters}\label{sec:filters}
+
+Data aggregation is the process of merging multiple input data packets and transforming them into one or more output packets. Though it is not necessary for the aggregation to result in less or even different data, aggregations that reduce or modify data values are most common. MRNet uses data filters to aggregate data packets. Filters specify an operation to perform and the type of the data expected on the bound stream. Filter instances are bound to a stream at stream creation. MRNet uses two types of filters: synchronization filters and transformation filters. Synchronization filters organize data packets from downstream nodes into synchronized waves of data packets, while transformation filters operate on the synchronized data packets yielding one or more output packets. A distinction between synchronization and transformation filters is that synchronization filters are independent of the packet data type, but transformation filters operate on packets of a specific type.
+
+Synchronization filters operate on data flowing upstream in the network, receiving packets one at a time and outputting packets only when the specified synchronization criteria has been met. Synchronization filters provide a mechanism to deal with the asynchronous arrival of packets from children nodes. The synchronizer collects packets and typically aligns them into waves, passing an entire wave onward at the same time. Therefore, synchronization filters do no data transformation and can operate on packets in a type-independent fashion. MRNet currently supports three synchronization modes:
+
+\begin{itemize}
+\item \emph{Wait For All}: wait for a complete wave (i.e., a packet from every child node) before producing output packets (SFILTER\_WAITFORALL)
+\item \emph{Do Not Wait:} output packets immediately (SFILTER\_DONTWAIT)
+\item Timeout : output packets after `timeout' milliseconds (SFILTER\_TIMEOUT), or when a complete wave has been accumulated. The timeout period begins upon receipt of the first packet since the filter last produced output. The timeout value in milliseconds can be set using Stream::set\_FilterParameters. Note that this timeout value is used at each level of the tree - a timeout value of 100ms combined with a tree of depth three should produce outputs at the front-end approximately 300ms after a packet is sent from a back-end. The default timeout value is 0ms. If you use SFILTER\_TIMEOUT without setting a non-zero timeout value, it will behave similar to SFILTER\_DONTWAIT.
+\end{itemize}
+
+Transformation filters can be used on both upstream and downstream data flows. Transformation filters input a group of synchronized packets, and combine data from multiple packets by performing an aggregation that yields one or more new data packets. Data packets produced by a transformation filter can be forwarded in either direction on a Stream by placing them in the appropriate output set. Since transformation filters are expected to perform computational operations on data packets, there is a type requirement for the data packets to be passed to this type of filter: the data format string of the stream's packets and the filter must be the same. Transformation operations must be synchronous, but are able to maintain state from one execution to the next. MRNet provides several transformation filters that should be of general use:
+
+\begin{itemize}
+\item \emph{Basic scalar operations on characters/integers/floats}: minimum (TFILTER\_MIN), maximum (TFILTER\_MAX), summation (TFILTER\_SUM), average (TFILTER\_AVG)
+\item \emph{Concatenation}: operation that inputs n scalars and outputs a vector of length n of the same base type (TFILTER\_ARRAY\_CONCAT)
+\end{itemize}
+
+Appendix~\ref{app:adding-new-filters} describes facilities for adding new user-defined transformation and synchronization filters.

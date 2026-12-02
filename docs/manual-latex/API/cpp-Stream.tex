@@ -1,0 +1,170 @@
+\subsubsection{Class Stream}\label{sec:cpp-api-reference-class-stream}
+
+Instances of Stream are network specific, so their creation methods are functions of an instantiated Network object. The corresponding lightweight backend API class is ``Class Stream'' (Section~\ref{sec:c-api-reference-class-stream}).
+
+MRNet provides two types of streams, homegenous and heterogeneous. Homogenous streams use the same filters at every process participating in the stream, while heterogeneous streams allow for different filters to be used at different processes.
+
+\begin{apient}
+Stream * Network::new_Stream(
+    Communicator * comm,
+    int up_transfilter_id = TFILTER_NULL,
+    int up_syncfilter_id = SFILTER_WAITFORALL,
+    int down_transfilter_id = TFILTER_NULL );
+\end{apient}
+\apidesc{This version of \code{Network::new\_Stream} is used to create a homogenous Stream object attached to the end-points specified by a Communicator object \code{comm}.}
+
+\apidesc{\code{up\_transfilter\_id} specifies the transformation filter to apply to data flowing upstream from the application back-ends toward the front-end; the default value is TFILTER\_NULL.}
+
+\apidesc{\code{up\_syncfilter\_id} specifies the synchronization filter to apply to upstream packets; the default value is SFILTER\_WAITFORALL.}
+
+\apidesc{\code{down\_transfilter\_id} allows the user to specify a filter to apply to downstream data flows; the default value is TFILTER\_NULL.}
+
+\begin{apient}
+Stream * Network::new_Stream(
+    Communicator * comm,
+    std::string us_filters,
+    std::string sync_filters,
+    std::string ds_filters );
+\end{apient}
+\apidesc{This version of \code{Network::new\_Stream} is used to creae a heterogeneous Stream object. Users specify where packet filters are placed within the tree. Like the homogenous version of \code{Network::new\_Stream}, the end-points are specified by the \code{comm} argument.}
+
+\apidesc{Strings are used to specify the filter placements, with the following syntax: ``filter\_id =\textgreater{} rank; [filter\_id =\textgreater{} rank; ...]''. If ``*'' is specified as the rank for an assignment, the filter will be assigned to all ranks that have not already been assigned. If a rank within \code{comm} is not assigned a filter, it will use the default filter. See \code{\$MRNET\_ROOT\slash{}Examples\slash{}HeterogeneousFilters} for an example of using \code{Network::new\_Stream} to specify different filter types to be used within the same stream.}
+
+\apidesc{\code{us\_filters} specifies the transformation filters to apply to data flowing upstream from the application back-ends toward the front-end.}
+
+\apidesc{\code{sync\_filters} specifies the synchronization filters to apply to upstream packets.}
+
+\apidesc{\code{ds\_filters} allows the user to specify filters to apply to downstream data flows.}
+
+\apidesc{Note that more than one filter should not be assigned to a single rank in any of these strings.}
+
+\begin{apient}
+Stream * Network::get_Stream( unsigned int id );
+\end{apient}
+\apidesc{Returns a pointer to the Stream identified by \code{id}, or NULL on failure. Back-ends may pass their local rank as the \code{id} to retrieve a singlecast stream that can be used for non-filtered communication directly with the front-end.}
+
+\begin{apient}
+unsigned int Stream::get_Id( );
+\end{apient}
+\apidesc{Returns the integer identifier for this Stream.}
+
+\begin{apient}
+const std::set< Rank > & Stream::get_EndPoints( );
+\end{apient}
+\apidesc{Returns the set of end-point ranks for this Stream.}
+
+\begin{apient}
+unsigned int Stream::size( );
+\end{apient}
+\apidesc{Returns an integer indicating the number of end-points for this Stream.}
+
+\begin{apient}
+bool Stream::is_Closed( );
+\end{apient}
+\apidesc{When used by back-ends, this method returns true if the front-end has closed this Stream by deleting the corresponding object, false otherwise. On the front-end, this method can be used to determine if the stream has been disabled due to a non-recoverable failure (e.g., a back-end process has died or a sub-tree containing stream end-points has become unreachable).}
+
+\begin{apient}
+int Stream::send( int tag, const char * format_string, ... );
+int Stream::send( const char * format_string, va_list list, int tag );
+int Stream::send( int tag, const void** data, const char * format_string );
+int Stream::send( PacketPtr & pkt );
+\end{apient}
+\apidesc{Invokes a data send operation on the calling Stream. The first three interfaces construct a packet from the passed operands, while the fourth allows for sending an already constructed packet.}
+
+\apidesc{\code{tag} is an integer that identifies the data in the packet.}
+
+\apidesc{\code{format\_string} is a format string describing the data in the packet (See Appendix~\ref{app:format-strings} for a full description).}
+
+\apidesc{\code{data} is an array of pointers to individual data items; the format string indicates the type of data pointed to by each array index.}
+
+\apidesc{On success, \code{Stream::send} returns 0; on failure -1.}
+
+\apidesc{NOTE: \code{tag} must have a value greather than or equal to the constant \code{FirstApplicationTag} defined by MRNet (\code{\#include "mrnet/Types.h"}). Tag values less than \code{FirstApplicationTag} are reserved for internal MRNet use.}
+
+\begin{apient}
+int Stream::flush();
+\end{apient}
+\apidesc{Commits a flush of all packets currently buffered by this Stream. A successful return value of 0 indicates that all buffered packets have been passed to the operating system for network transmission. A return value of -1 indicates that the stream has experienced a terminal failure, and further attempts to send or receive data on the stream will fail.}
+
+\begin{apient}
+int Stream::recv( int * tag, PacketPtr & packet, bool blocking = true );
+\end{apient}
+\apidesc{Invokes a stream receive operation. Packets received by the calling Stream will be returned by this method, one-at-a-time, in FIFO order.}
+
+\apidesc{\code{tag} will be filled in with the integer tag value that was passed by the corresponding \code{Stream::send} operation. packet is set to point to the received packet.}
+
+\apidesc{\code{blocking} determines whether the receive should block or return if data is not immediately available; it defaults to a blocking call.}
+
+\apidesc{A return value of -1 indicates that the stream has experienced a terminal failure, and further attempts to send or receive data on the stream will fail. A return value of 0 indicates no packets were available for a non-blocking receive, or the stream has been closed. The return value 1 indicates a packet has been received successfully.}
+
+\begin{apient}
+int Stream::get_DataNotificationFd( );
+\end{apient}
+\apidesc{\code{Stream::get\_DataNotificationFd} returns a file descriptor that can be used with select or poll to receive notification that data has arrived for a stream.}
+
+\apidesc{When the file descriptor has data available (for reading), you should call \code{Stream::clear\_DataNotificationFd} before taking action on the notification. When notifications are no longer needed, use \code{Stream::close\_DataNotificationFd}.}
+
+\apidesc{NOTE: this functionality is not available on Windows platforms.}
+
+\begin{apient}
+void Stream::clear_DataNotificationFd( );
+\end{apient}
+\apidesc{This method resets the data notification file descriptor returned from \code{Stream::get\_DataNotificationFd}.}
+
+\apidesc{NOTE: this functionality is not available on Windows platforms.}
+
+\begin{apient}
+void Stream::close_DataNotificationFd( );
+\end{apient}
+\apidesc{This method closes the data notification file descriptor returned from \code{Stream::get\_DataNotificationFd}.}
+
+\apidesc{NOTE: this functionality is not available on Windows platforms.}
+
+\begin{apient}
+int Stream::set_FilterParameters(
+    FilterType ftype,
+    const char *format_str, ... ) const;
+\end{apient}
+\apidesc{\code{Stream::set\_FilterParameters} allows users to dynamically configure the operation of a stream transformation filter by passing arbitrary data in a similar fashion to \code{Stream::send}. When the filter executes, the passed data is available as a PacketPtr parameter to the filter, and the filter can extract the configuration settings.}
+
+\apidesc{ftype should be given as FILTER\_UPSTREAM\_SYNC to configure the synchronization filter, FILTER\_UPSTREAM\_TRANS for upstream transformation filter and FILTER\_DOWNSTREAM\_TRANS for downstream transformation filter.}
+
+\begin{apient}
+int Stream::set_FilterParameters(
+    const char *format_str,
+    va_list params,
+    FilterType ftype ) const;
+\end{apient}
+\apidesc{This method is the same as the previous method except for the filter configuration parameters are given in the va\_list form.}
+
+\begin{apient}
+bool Stream::enable_PerformanceData(
+    perfdata_metric_t metric,
+    perfdata_context_t context );
+\end{apient}
+\apidesc{\code{Stream::enable\_PerformanceData} starts recording performance data for the specified \code{metric} type for the given \code{context}. Returns true on success, false otherwise. Appendix~\ref{app:mrnet-stream-performance-data} describes the metric and context types.}
+
+\begin{apient}
+bool Stream::disable_PerformanceData(
+    perfdata_metric_t metric,
+    perfdata_context_t context );
+\end{apient}
+\apidesc{\code{Stream::disable\_PerformanceData} stops recording performance data for the specified \code{metric} type for the given \code{context}. Previously recorded data is not discarded, so that it can be retrieved with \code{Stream::collect\_PerformanceData}. Users can enable/disable recording for a particular \code{metric} and \code{context} any number of times before collecting the results. Returns true on success, false otherwise.}
+
+\begin{apient}
+bool Stream::collect_PerformanceData(
+    rank_perfdata_map & results,
+    perfdata_metric_t metric,
+    perfdata_context_t context,
+    int aggr_filter_id = TFILTER_ARRAY_CONCAT );
+\end{apient}
+\apidesc{\code{Stream::collect\_PerformanceData} collects the recorded performance data for the specified \code{metric} type for the given \code{context}. The collected data is returned in a \code{rank\_perfdata\_map}, which associates individual node ranks to a \code{std::vector< perf\_data\_t >} containing the recorded data instances. After collection, the recorded data at each nodeis discarded. Returns true on success, false otherwise.}
+
+\apidesc{Users can aggregate the recorded data across nodes by specifying a transformation filter with \code{aggr\_filter\_id}. Note that only the built-in filter types of TFILTER\_SUM, TFILTER\_MIN, TFILTER\_MAX, TFILTER\_AVG, and TFILTER\_ARRAY\_CONCAT are supported. By default, performance data from each node is concatenated, and results contains every recorded data instance for each node. If the summary aggregation filters are used, results will contain a single associated pair. The rank for this pair is equal to -1∞(number of aggregated ranks), and the vector contains one or more aggregated instances.}
+
+\begin{apient}
+void Stream::print_PerformanceData(
+    perfdata_context_t metric,
+    perfdata_context_t context );
+\end{apient}
+\apidesc{\code{Stream::print\_PerformanceData} prints recorded performance data of the specified \code{metric} type for the given \code{context}. At each rank, the data is printed to the MRNet log files and then discarded.}

@@ -1,0 +1,262 @@
+\subsubsection{Class Network}\label{sec:cpp-api-reference-class-network}
+
+The corresponding lightweight backend API class is ``Class Network'' (Section~\ref{sec:c-api-reference-class-network}).
+
+\begin{apient}
+Network * Network::CreateNetworkFE(
+    const char * topology,
+    const char * backend_exe,
+    const char ** backend_argv,
+    const std::map< std::string, std::string>* attrs=NULL,
+    bool rank_backends = true,
+    bool using_memory_buffer = false );
+\end{apient}
+\apidesc{The front-end constructor method that is used to instantiate the MRNet process tree. \code{topology} is the path to a configuration file that describes the desired process tree topology.}
+
+\apidesc{\code{backend\_exe} is the path to the executable to be used for the application's back-end processes. \code{backend\_argv} is a null terminated list of arguments to pass to the back-end application upon creation (NOTE: \code{backend\_argv} shoud not contain the executable). If \code{backend\_exe} is NULL, no back-end processes will be started, and the leaves of the topology specified by topology will be instances of \code{mrnet\_commnode}.}
+
+\apidesc{attrs is a pointer to a map of attribute-value string pairs. attrs allows front-ends to programatically set the values to use for the MRNet and XPlat environment variables (see Table~\ref{tab:environment-variables-and-network-attributes}) -- MRNet will only query the environment for settings not given via attrs. On Cray XT, when communication or back-end processes of the MRNet tree are to be co-located with application processes, attrs must contain a string pair that provides either the ``CRAY\_ALPS\_APID'' or ``CRAY\_ALPS\_APRUN\_PID'' attribute value (see Table~\ref{tab:environment-variables-and-network-attributes} for a description of these attributes).}
+
+\apidesc{\code{rank\_backends} indicates whether the back-end process ranks should begin at 0, similar to MPI rank numbering, and defaults to true.}
+
+\apidesc{If \code{using\_memory\_buffer} is set to true (default is false), the topology parameter is actually a pointer to a memory buffer containing the specification, rather than the name of a file.}
+
+\apidesc{When this function completes without error, all MRNet processes specified in the topology will have been instantiated. You may use \code{Network::has\_error} to check for successful completion. The explicit use of the \code{Network} constructor is now deprecated.}
+
+\phantomsection\label{api:network-createnetworkbe}
+\begin{apient}
+Network * Network::CreateNetworkBE( int argc, char ** argv );
+\end{apient}
+\apidesc{The back-end constructor method that is used when the process is started due to a front-end network instantiation. MRNet automatically passes the necessary information to the back-end process using the program argument vector (\code{argc/argv}) by inserting it after the user-specified arguments. The explicit use of the \code{Network} constructor is now deprecated.}
+
+\apidesc{In the ``back-end attach'' mode of network instantiation, where the back-end is not launched directly by MRNet, the back-end program must construct a suitable argument vector. Typically, the front-end program will obtain information about the leaf mrnet\_commnode processes using the NetworkTopology class, and pass this information to back-ends using external communication channels (e.g., a shared file system). The back-ends choose a leaf process as a parent, and use that parent's host, port, and rank information to attach. Each back-end must choose a unique value for its local rank; this value must be larger than any of the ranks of the processes in the existing network. The following code shows how to construct a valid argument vector:}
+
+\begin{lstlisting}[style=indented]
+char parHostname[64], myHostname[64], parPort[6], parRank[6], myRank[6];
+// fill parent data here using info from front-end
+gethostname( myHostname, 64 );
+sprintf( myRank, "%d", <unique rank> );
+be_argc = 6;
+char* be_argv[be_argc];
+be_argv[0] = argv[0];
+be_argv[1] = parHostname;
+be_argv[2] = parPort;
+be_argv[3] = parRank;
+be_argv[4] = myHostname;
+be_argv[5] = myRank;
+\end{lstlisting}
+
+\begin{apient}
+void Network::~Network();
+\end{apient}
+\apidesc{\code{Network::\textasciitilde{}Network} tears down the MRNet process tree when the \code{Network} object is deleted. Note that Network::shutdown\_Network is deprecated.}
+
+\begin{apient}
+void Network::waitfor_ShutDown();
+\end{apient}
+\apidesc{\code{Network::waitfor\_ShutDown} can be used by back-ends to block until the network has been shut down by the front-end.}
+
+\begin{apient}
+bool Network::is_ShutDown();
+\end{apient}
+\apidesc{Back-ends use this method to query if the network has been shut down; returns true if it has been shut down, false otherwise.}
+
+\begin{apient}
+bool Network::set_FailureRecovery( bool enable );
+\end{apient}
+\apidesc{\code{Network::set\_FailureRecovery} is used by a front-end to control whether internal communication processes and back-ends will automatically re-connect to a new parent when their parent terminates unexpectedly. By default, failure recovery is enabled and processes will re-connect. Call this method with enable set to false to turn off automatic failure recovery. This method returns true if the setting has been applied successfully, false otherwise.}
+
+\begin{apient}
+bool Network::has_Error( );
+\end{apient}
+\apidesc{\code{Network::has\_error} returns true if an error has occured during the last call to a \code{Network} method. \code{Network::print\_error} can be used to print a message describing the exact error.}
+
+\begin{apient}
+ErrorCode Network::get_Error( );
+\end{apient}
+\apidesc{\code{Network::get\_Error} returns an ErrorCode for an error that occured during the last call to a \code{Network} method. \code{Network::get\_ErrorStr} can be used to retrieve a message string describing the error.}
+
+\begin{apient}
+const char * Network::get_ErrorStr( ErrorCode code );
+\end{apient}
+\apidesc{\code{Network::get\_ErrorStr} returns a character string describing the error indicated by code.}
+
+\begin{apient}
+void Network::print_error( const char * error_msg );
+\end{apient}
+\apidesc{\code{Network::print\_error} prints a message to stderr describing the last error encountered during a Network method. It first prints the null-terminated string \code{error\_msg} followed by a colon, then the actual error message followed by a newline.}
+
+\begin{apient}
+std::string Network::get_LocalHostName();
+\end{apient}
+\apidesc{\code{Network::get\_LocalHostName} returns the name of the host on which the local MRNet process is running.}
+
+\begin{apient}
+Port Network::get_LocalPort();
+\end{apient}
+\apidesc{\code{Network::get\_LocalPort} returns the listening port of the local MRNet process.}
+
+\begin{apient}
+Rank Network::get_LocalRank();
+\end{apient}
+\apidesc{\code{Network::get\_LocalRank} returns the rank of the local MRNet process.}
+
+\begin{apient}
+int Network::load_FilterFunc( const char * so_file, const char* func );
+\end{apient}
+\apidesc{This method loads a new filter operation for use in the Network, and is conveniently similar to the conventional \code{dlopen} facilities for opening a shared object and dynamically loading symbols defined within.}
+
+\apidesc{\code{so\_file} is the path to a shared object file that contains the filter function to be loaded and \code{func\_name} is the name of the function to be loaded.}
+
+\apidesc{On success, \code{Network::load\_FilterFunc} returns the id of the newly loaded filter which may be used in subsequent calls to \code{Network::new\_Stream}. A value of -1 is returned on failure.}
+
+\begin{apient}
+int Network::load_FilterFuncs(
+    const char * so_file,
+    const std::vector< const char* > & functions,
+    std::vector< int > & filter_ids );
+\end{apient}
+\apidesc{This method loads several new filter operations residing in the same shared library into the Network.}
+
+\apidesc{\code{so\_file} is the path to a shared object file that contains the filter function to be loaded and \code{functions} is a vector of function names to be loaded. \code{filter\_ids} is an output vector of filter ids, where the id for the function at index i in \code{functions} will be stored at index i in \code{filter\_ids}.}
+
+\apidesc{\code{Network::load\_FilterFuncs} returns the number of filter functions that were successfully loaded, and populates the the \code{filter\_ids} vector with the ids of the newly loaded filters (or -1 if a function could not be loaded).}
+
+\begin{apient}
+int Network::recv(
+    int * tag,
+    PacketPtr & packet,
+    Stream ** stream,
+    bool blocking = true );
+\end{apient}
+\apidesc{\code{Network::recv} is used to invoke a stream-anonymous receive operation. Any packet available (i.e., addressed to any stream) will be returned (in roughly FIFO order).}
+
+\apidesc{\code{otag} will be filled in with the integer tag value that was passed by the corresponding \code{Stream::send} operation. \code{packet} is the packet that was received. A pointer to the stream to which the packet was addressed will be returned in \code{stream}.}
+
+\apidesc{\code{blocking} is used to signal whether this call should block or return if data is not immediately available; it defaults to a blocking call.}
+
+\apidesc{A return value of -1 indicates that the Network has experienced a terminal failure, and further attempts to send or receive data on the Network will fail. A return value of 0 indicates no packets were available for a non-blocking receive, or a stream has been closed for a blocking receive. The return value 1 indicates a packet has been received successfully.}
+
+\begin{apient}
+int Network::send(
+    Rank be,
+    int tag,
+    const char * format_string, ... );
+\end{apient}
+\apidesc{\code{Network::send} is used to singlecast a packet from the front-end to a specific back-end. \code{be} is the rank of the back-end process. \code{tag} is an integer that identifies the data in the packet. \code{format\_string} is a format string describing the data in the packet (See Appendix~\ref{app:format-strings} for a full description.)}
+
+\apidesc{A return value of -1 indicates that the Network has experienced a terminal failure, and further attempts to send or receive data on the Network will fail. The return value 0 indicates a packet has been sent successfully.}
+
+\apidesc{NOTE: \code{tag} must have a value greather than or equal to the constant \code{FirstApplicationTag} defined by MRNet (\code{\#include "mrnet/Types.h"}). Tag values less than \code{FirstApplicationTag} are reserved for internal MRNet use.}
+
+\begin{apient}
+bool Network::enable_PerformanceData(
+    perfdata_metric_t metric,
+    perfdata_context_t context );
+\end{apient}
+\apidesc{\code{Network::enable\_PerformanceData} uses \code{Stream::enable\_PerformanceData} to start the recording of performance data of the specified \code{metric} type for the given \code{context} on all streams. Returns true on success, false otherwise. Appendix~\ref{app:mrnet-stream-performance-data} describes the supported metric and context types. See \code{Stream::enable\_PerformanceData} for additional details.}
+
+\begin{apient}
+bool Network::disable_PerformanceData(
+    perfdata_metric_t metric,
+    perfdata_context_t context );
+\end{apient}
+\apidesc{\code{Network::disable\_PerformanceData} stops the recording of performance data of the specified \code{metric} type for the given \code{context} on all streams. Returns true on success, false otherwise. See \code{Stream::disable\_PerformanceData} for additional details.}
+
+\begin{apient}
+bool Network::collect_PerformanceData(
+    std::map< int, rank_perfdata_map > & results,
+    perfdata_metric_t metric,
+    perfdata_context_t context,
+    int aggr_filter_id = TFILTER_ARRAY_CONCAT );
+\end{apient}
+\apidesc{\code{Network::collect\_PerformanceData} collects the performance data of the specified \code{metric} type for the given \code{context} on all streams. The performance data of each stream is passed through the transformation filter identified by \code{aggr\_filter\_id}. The data for all streams is stored within the map \code{results}, keyed by stream identifier. Returns true on success, false otherwise. See \code{Stream::collect\_PerformanceData} for additional details.}
+
+\begin{apient}
+void Network::print_PerformanceData(
+    perfdata_metric_t metric,
+    perfdata_context_t context );
+\end{apient}
+\apidesc{\code{Network::enable\_PerformanceData} uses \code{Stream::print\_PerformanceData} to print recorded performance data of the specified \code{metric} type for the given \code{context} on all streams. Data is printed to the MRNet log files. See \code{Stream::print\_PerformanceData} for additional details.}
+
+\begin{apient}
+unsigned int Network::num_EventsPending( );
+\end{apient}
+\apidesc{\code{Network::num\_EventsPending} returns the number of pending events available for retrieval using \code{Network::next\_Event}.}
+
+\begin{apient}
+Event * Network::next_Event( );
+\end{apient}
+\apidesc{This method returns a pointer the next pending Event, or NULL if no events are available. Each event has an associated EventClass, one of \code{Event::DATA\_EVENT}, \code{Event::TOPOLOGY\_EVENT}, or \code{Event::ERROR\_EVENT}, that can be queried using Event::get\_Class. Similarly, each event has an associated EventType that can be queried using Event::get\_Type.}
+
+\begin{apient}
+void Network::clear_Events( );
+\end{apient}
+\apidesc{This method clears all pending events.}
+
+\begin{apient}
+bool Network::register_EventCallback(
+    EventClass eclass,
+    EventType etyp,
+    evt_cb_func cb_func,
+    void * cb_func_data,
+    bool onetime = false );
+\end{apient}
+\apidesc{\code{Network::register\_EventCallback} allows users to register a callback function to be called when events are generated.}
+
+\apidesc{\code{eclass} should be set to one of \code{Event::DATA\_EVENT}, \code{Event::TOPOLOGY\_EVENT}, or \code{Event::ERROR\_EVENT}.}
+
+\apidesc{\code{etyp} should be set to either \code{Event::EVENT\_TYPE\_ALL}, to have the function called when any event within the specified EventClass occurs, or one of the valid class-specific EventType values (see the classes DataEvent, TopologyEvent, and ErrorEvent in ``mrnet/Event.h'' for the class-specific types).}
+
+\apidesc{The type evt\_cb\_func is defined as `void (*evt\_cb\_fn)( Event* e, void* cb\_data )'. All user-defined callback functions must use the same function prototype. When an event occurs, all callbacks registered for that type of event will be called. Each function is passed a pointer to the \code{Event}, and the value of the auxiliary data pointer cb\_func\_data given at registration, which may be NULL.}
+
+\apidesc{\code{onetime} should be set to true if the function should be removed after it is called for the first (and only) time. Note that onetime callbacks must be registered for a specific event type.}
+
+\begin{apient}
+void Network::remove_EventCallback(
+    evt_cb_func cb_func,
+    EventClass eclass,
+    EventType etyp );
+\end{apient}
+\apidesc{This method removes cb\_func from the list of functions to be called for the specified EventClass and EventType. If \code{eclass} is given as \code{Event::EVENT\_CLASS\_ALL}, the function will be removed for all events. \code{etyp} can be given as \code{Event::EVENT\_TYPE\_ALL} to remove the function for all types of events in the given \code{eclass}.}
+
+\begin{apient}
+void Network::remove_EventCallbacks(
+    EventClass eclass,
+    EventType etyp );
+\end{apient}
+\apidesc{This method removes all functions to be called for the specified EventClass and EventType. If \code{eclass} is given as \code{Event::EVENT\_CLASS\_ALL}, all callback functions will be removed for all events. \code{etyp} can be given as \code{Event::EVENT\_TYPE\_ALL} to remove all functions registered for all types of events in the given \code{eclass}.}
+
+\begin{apient}
+int Network::get_EventNotificationFd( EventClass eclass );
+\end{apient}
+\apidesc{\code{Network::get\_EventNotificationFd} returns a file descriptor that can be used with select or poll to receive notification of interesting DATA, TOPOLOGY, or ERROR events.}
+
+\apidesc{\code{eclass} should be set to one of \code{Event::DATA\_EVENT}, \code{Event::TOPOLOGY\_EVENT}, or \code{Event::ERROR\_EVENT}. \code{Event::DATA\_EVENT} can be used by both front-end and back-end processes to provide notification that one or more data packets have been received. \code{Event::TOPOLOGY\_EVENT} and \code{Event::ERROR\_EVENT} can only be used by front-end processes, and provide notification when the front-end observes a change in network topology or an error, respectively.}
+
+\apidesc{When the file descriptor has data available (for reading), you should call \code{Network::clear\_EventNotificationFd} before taking action on the notification. When notifications are no longer needed, use \code{Network::close\_EventNotificationFd}.}
+
+\apidesc{NOTE: this functionality is not available on Windows platforms.}
+
+\begin{apient}
+void Network::clear_EventNotificationFd( EventClass eclass );
+\end{apient}
+\apidesc{This method resets the event notification file descriptor returned from \code{Network::get\_EventNotificationFd}. \code{eclass} should be set to one of \code{Event::DATA\_EVENT}, \code{Event::TOPOLOGY\_EVENT}, or \code{Event::ERROR\_EVENT}.}
+
+\apidesc{NOTE: this functionality is not available on Windows platforms.}
+
+\begin{apient}
+void Network::close_EventNotificationFd( EventClass eclass );
+\end{apient}
+\apidesc{This method closes the event notification file descriptor returned from \code{Network::get\_EventNotificationFd}. \code{eclass} should be set to one of \code{Event::DATA\_EVENT}, \code{Event::TOPOLOGY\_EVENT}, or \code{Event::ERROR\_EVENT}.}
+
+\apidesc{NOTE: this functionality is not available on Windows platforms.}
+
+\begin{apient}
+bool is_LocalNodeChild( ) const;
+bool is_LocalNodeParent( ) const;
+bool is_LocalNodeInternal( ) const;
+bool is_LocalNodeFrontEnd( ) const;
+bool is_LocalNodeBackEnd( ) const;
+\end{apient}
+\apidesc{These methods return true if the local process is of the specified type, false otherwise.}

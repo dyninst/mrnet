@@ -1,0 +1,107 @@
+\subsubsection{Class NetworkTopology}\label{sec:cpp-api-reference-class-networktopology}
+
+Instances of NetworkTopology are network specific, so they are created when a Network is instantiated. MRNet API users should not need to create their own NetworkTopology instances.
+
+The corresponding lightweight backend API class is ``Class NetworkTopology'' (Section~\ref{sec:c-api-reference-class-networktopology}).
+
+\begin{apient}
+NetworkTopology * Network::get_NetworkTopology( );
+\end{apient}
+\apidesc{\code{Network::get\_NetworkTopology} is used to retrieve a pointer to the underlying NetworkTopology instance of a Network.}
+
+\begin{apient}
+unsigned int NetworkTopology::get_NumNodes( );
+\end{apient}
+\apidesc{This method returns the total number of nodes in the tree topology, including front-end, internal, and back-end processes.}
+
+\begin{apient}
+NetworkTopology::Node * NetworkTopology::find_Node( Rank    node_rank );
+\end{apient}
+\apidesc{This method returns a pointer to the tree node with rank equal to \code{node\_rank}, or NULL if not found.}
+
+\begin{apient}
+NetworkTopology::Node * NetworkTopology::get_Root( );
+\end{apient}
+\apidesc{This method returns a pointer to the root node of the tree, or NULL if not found.}
+
+\begin{apient}
+void NetworkTopology::get_Leaves(
+    std::vector<NetworkTopology::Node * > & leaves );
+\end{apient}
+\apidesc{This method fills the \code{leaves} vector with pointers to the leaf nodes in the topology. In the case where back-end processes are not started when the network is instantiated, a front-end process can use this function to retrieve information about the leaf internal processes to which the back-ends should attach.}
+
+\begin{apient}
+void NetworkTopology::get_BackEndNodes(
+    std::set< NetworkTopology::Node * > & nodes );
+\end{apient}
+\apidesc{This method fills a set with pointers to all back-end process tree nodes. Note that this method is unsafe to use while the network topology is in flux, as is the case during the ``back-end attach'' mode of MRNet tree instantiation.}
+
+\begin{apient}
+void NetworkTopology::get_ParentNodes(
+    std::set<NetworkTopology::Node * > & nodes );
+\end{apient}
+\apidesc{This method fills a set with pointers to all tree nodes that are parents (i.e., those nodes having at least one child).}
+
+\begin{apient}
+void NetworkTopology::get_OrphanNodes(
+    std::set< NetworkTopology::Node * > & nodes );
+\end{apient}
+\apidesc{This method fills a set with pointers to all tree nodes that have no parent due to a failure.}
+
+\begin{apient}
+void NetworkTopology::get_TreeStatistics(
+    unsigned int & num_nodes,
+    unsigned int & depth,
+    unsigned int & min_fanout,
+    unsigned int & max_fanout,
+    double & avg_fanout,
+    double & stddev_fanout );
+\end{apient}
+\apidesc{This method provides users statistics about the tree topology by setting the passed parameters.}
+
+\apidesc{\code{num\_nodes} is the total number of tree nodes (same as the value returned by \code{NetworkTopology::get\_NumNodes}), \code{depth} is the depth of the tree (i.e., the maximum path length from root to any leaf), \code{min\_fanout} is the minimum number of children of any parent node, \code{max\_fanout} is the maximum number of children of any parent node, \code{avg\_fanout} is the average number of children across all parent nodes, and \code{stddev\_fanout} is the standard deviation in number of children across all parent nodes.}
+
+\begin{apient}
+void NetworkTopology::print_TopologyFile( const char *  filename );
+\end{apient}
+\apidesc{This method will create (or overwrite) the specified topology file \code{filename} using the current state of this \code{NetworkTopology} object.}
+
+\begin{apient}
+void NetworkTopology::print_DOTGraph( const char * filename );
+\end{apient}
+\apidesc{This method will create (or overwrite) the specified dot graph file \code{filename} using the current state of this \code{NetworkTopology} object.}
+
+\begin{apient}
+std::string NetworkTopology::Node::get_HostName(    );
+\end{apient}
+\apidesc{This method returns a string identifying the hostname of the tree node.}
+
+\begin{apient}
+Port NetworkTopology::Node::get_Port();
+\end{apient}
+\apidesc{This method returns the listening port of the tree node.}
+
+\begin{apient}
+Rank NetworkTopology::Node::get_Rank();
+\end{apient}
+\apidesc{This method returns the unique rank of the tree node.}
+
+\begin{apient}
+Rank NetworkTopology::Node::get_Parent();
+\end{apient}
+\apidesc{This method returns the rank of the tree node's parent.}
+
+\begin{apient}
+const std::set< NetworkTopology::Node * > & NetworkTopology::Node::get_Children(    );
+\end{apient}
+\apidesc{This method returns a set containing pointers to the children of the tree node, and is useful for navigating through the tree.}
+
+\begin{apient}
+unsigned int NetworkTopology::Node::get_NumChildren(    );
+\end{apient}
+\apidesc{This method returns the number of children of the tree node.}
+
+\begin{apient}
+unsigned int NetworkTopology::Node::find_SubTreeHeight( );
+\end{apient}
+\apidesc{This method returns the height of the subtree rooted at this NetworkTopology node.}
