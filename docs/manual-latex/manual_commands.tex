@@ -17,12 +17,37 @@
 \usepackage{listings}
 \usepackage{verbatim}
 \usepackage[T1]{fontenc}
+%% Courier for typewriter text, as in the FrameMaker manual.  Unlike
+%% Computer Modern's typewriter font it has a real bold, which sets the API
+%% declarations apart from their descriptions.
+\renewcommand{\ttdefault}{pcr}
+%% Captions in bold, as in the FrameMaker manual.
+\usepackage[labelfont=bf,textfont=bf]{caption}
+
+%% The running header and footer of the FrameMaker manual: "Page N" at the
+%% top right, the title and release at the foot.  The contents pages have
+%% the footer but no page number.  Each style sets every field: in fancyhdr
+%% before 4.0, what a \fancypagestyle sets stays set for the styles used
+%% after it.
+\usepackage{fancyhdr}
+\newcommand{\mrnetfooter}{%
+  \fancyfoot[L]{\textit{MRNet API Programmer's Guide}}%
+  \fancyfoot[R]{\textit{Release \MRNetRelease}}%
+  \renewcommand{\headrulewidth}{0pt}}
+\fancypagestyle{manual}{\fancyhf{}\fancyhead[R]{Page \thepage}\mrnetfooter}
+\fancypagestyle{contents}{\fancyhf{}\mrnetfooter}
+\pagestyle{manual}
 
 \setlength{\parindent}{0.0in}
 %% A little stretch, so a page that is full to the point does not overflow.
 \setlength{\parskip}{0.1in plus 2pt}
 
-\newenvironment{apient}{\small\verbatim}{\endverbatim}
+%% An API declaration, verbatim and in bold, so it stands apart from its
+%% description.
+\makeatletter
+\newenvironment{apient}{%
+  \def\verbatim@font{\normalfont\ttfamily\bfseries\small}\verbatim}{\endverbatim}
+\makeatother
 
 \newcommand{\apidesc}[1]{%
 {\addtolength{\leftskip}{4em}%
@@ -80,9 +105,15 @@
 \renewcommand{\_}{\mrnetunderscore\allowbreak}
 \setlength{\emergencystretch}{3em}
 
-%% Table columns: ragged right, so a narrow column of identifiers does not
-%% have to be justified.
+%% Table columns: L is ragged right, so a narrow column of identifiers does
+%% not have to be justified, and C is centered.
 \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+%% Room between a cell's text and its rules, above and below, so that the
+%% lines of a cell do not touch them.
+\renewcommand{\arraystretch}{1.4}
+%% Tables sit at the left margin, as in the FrameMaker manual.
+\setlength{\LTleft}{0pt}
 
 \makeatletter
 

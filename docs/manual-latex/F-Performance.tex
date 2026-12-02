@@ -41,19 +41,21 @@ Contexts specify when to record data. The supported contexts are:
 
 \tabref{tab:metric-context-compatibility-matrix} shows which metrics are valid for a given context. When a metric is valid for only \code{CTX\_FILT\_OUT}, the metric is actually recorded through a combination of measurements at \code{CTX\_FILT\_IN} and \code{CTX\_FILT\_OUT}. When a metric is valid for only \code{CTX\_NONE}, the data is only recorded at the time it is collected. An example MRNet application that makes use of the Stream performance data collection facilities is provided in \code{\$MRNET\_ROOT\slash{}Examples\slash{}PerformanceData}.
 
-\begin{longtable}{|L{0.20\linewidth}|L{0.16\linewidth}|L{0.16\linewidth}|L{0.16\linewidth}|L{0.16\linewidth}|}
+\begin{longtable}{|>{\small\ttfamily\bfseries}L{1.3in}|>{\small\ttfamily}C{0.8in}|>{\small\ttfamily}C{1.35in}|>{\small\ttfamily}C{1.35in}|>{\small\ttfamily}C{0.75in}|}
 \tablecaption{Metric-Context Compatibility Matrix}\label{tab:metric-context-compatibility-matrix}\\
 \hline
- & CTX\_SEND\newline CTX\_RECV & CTX\_FILT\_IN\newline CTX\_SYNCFILT\_IN & CTX\_FILT\_OUT\newline CTX\_SYNCFILT\_OUT & CTX\_NONE \\ \hline
-MET\_NUM\_BYTES & yes & yes & yes & no \\ \hline
-MET\_NUM\_PKTS & yes & yes & yes & no \\ \hline
-MET\_ELAPSED\_SEC & no & no & yes & no \\ \hline
-MET\_CPU\_USR\_PCT & no & no & yes & no \\ \hline
-MET\_CPU\_SYS\_PCT & no & no & yes & no \\ \hline
-MET\_MEM\_VIRT\_KB & no & no & no & yes \\ \hline
-MET\_MEM\_PHYS\_KB & no & no & no & yes \\ \hline
+\endfirsthead
+\caption[]{Metric-Context Compatibility Matrix}\\
+\hline
+\endhead
+ & CTX\_SEND\newline CTX\_RECV & CTX\_FILT\_IN\newline CTX\_SYNCFILT\_IN & CTX\_FILT\_OUT\newline CTX\_SYNCFILT\_OUT & CTX\_NONE \\* \hline
+MET\_NUM\_BYTES & yes & yes & yes & no \\* \hline
+MET\_NUM\_PKTS & yes & yes & yes & no \\* \hline
+MET\_ELAPSED\_SEC & no & no & yes & no \\* \hline
+MET\_CPU\_USR\_PCT & no & no & yes & no \\* \hline
+MET\_CPU\_SYS\_PCT & no & no & yes & no \\* \hline
+MET\_MEM\_VIRT\_KB & no & no & no & yes \\* \hline
+MET\_MEM\_PHYS\_KB & no & no & no & yes \\* \hline
 \end{longtable}
 
-\begin{itemize}
-\item NOTE: \code{MET\_CPU\_USR\_PCT}, \code{MET\_CPU\_SYS\_PCT}, \code{MET\_MEM\_VIRT\_KB}, and \code{MET\_MEM\_PHYS\_KB} are currently only supported for Linux.
-\end{itemize}
+NOTE: \code{MET\_CPU\_USR\_PCT}, \code{MET\_CPU\_SYS\_PCT}, \code{MET\_MEM\_VIRT\_KB}, and \code{MET\_MEM\_PHYS\_KB} are currently only supported for Linux.

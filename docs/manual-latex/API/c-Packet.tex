@@ -1,8 +1,6 @@
 \subsubsection{Class Packet}\label{sec:c-api-reference-class-packet}
 
-\begin{itemize}
-\item When receiving a packet, it is stored within a Packet\_t object. Note that standard MRNet makes use of the PacketPtr object, which is based on the Boost library shared\_ptr class. However, in the lightweight back-end library, pointers to Packet\_t objects are used instead.
-\end{itemize}
+When receiving a packet, it is stored within a Packet\_t object. Note that standard MRNet makes use of the PacketPtr object, which is based on the Boost library shared\_ptr class. However, in the lightweight back-end library, pointers to Packet\_t objects are used instead.
 
 \begin{apient}
 int Packet_get_Tag( Packet_t * packet );

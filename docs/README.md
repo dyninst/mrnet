@@ -76,8 +76,11 @@ past the right margin.  The checks report; they do not fail the build.
 
 ## Writing
 
-- An API entry is an `apient` block holding the declaration verbatim,
-  followed by one `\apidesc{...}` per paragraph of its description.
+- An API entry is an `apient` block holding the declaration verbatim (it is
+  set in bold Courier), followed by one `\apidesc{...}` per paragraph of its
+  description.
+- Tables are `longtable`s with fixed column widths, using the `L` (ragged
+  right) and `C` (centered) column types from `manual_commands.tex`.
 - `\code{...}` is for identifiers, file names and other literal text in prose.
   Escape `_`, `$`, `%`, `#`, `&`, `{` and `}` with a backslash; a line may
   break after any `\_`.

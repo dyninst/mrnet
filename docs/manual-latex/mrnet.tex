@@ -15,8 +15,13 @@
 \begin{document}
 \input{manual_frontpage.tex}
 
+\pagestyle{contents}
+\pagenumbering{roman}
 \tableofcontents
 \clearpage
+%% Page 1 is the first page of the Introduction, as in the FrameMaker manual.
+\pagestyle{manual}
+\pagenumbering{arabic}
 
 \setcounter{secnumdepth}{3}
 
