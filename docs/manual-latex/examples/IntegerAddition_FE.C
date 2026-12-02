@@ -14,12 +14,12 @@ int main(int argc, char **argv)
     const char * topology_file = argv[1];
     const char * be_exe = argv[2];
     const char * so_file = argv[3];
-    const char * argv=NULL;
+    const char * dummy_argv=NULL;
 
     // Instantiates the MRNet internal nodes, using the organization
     // in "topology_file," and the specified back-end application
     Network * network = Network::CreateNetworkFE( topology_file,
-                                 be_exe, &argv  );
+                                 be_exe, &dummy_argv );
 
     // Make sure path to "so_file" is in LD_LIBRARY_PATH
     int filter_id = network->load_FilterFunc( so_file, "IntegerAdd" );
