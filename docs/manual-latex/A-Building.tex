@@ -18,12 +18,12 @@ The shell script, \code{mrnet\_tests.sh} is placed in the build/installation dir
 
 \begin{lstlisting}[style=plain]
 UNIX> mrnet_tests.sh { -l | -r hostfile | -a hostfile }
-            [ -f ] [ -lightweight ]
+            [ -filter ] [ -lightweight ]
 \end{lstlisting}
 
 One of the \code{-l}, \code{-r}, or \code{-a} flags is required. The \code{-l} flag is used to run all tests using only topologies that create processes on the local machine (note: running the tests locally can take quite a while, up to 15 minutes depending on machine capabilities). The \code{-r} flag runs tests using remote machines specified in the file whose name immediately follows this flag. To run tests both locally and remotely, use the \code{-a} flag and provide a hostfile.
 
-To test MRNet's ability to dynamically load shared libraries containing filter functions, you must specify the \code{-f} flag. The \code{-lightweight} flag is used to run the tests using lightweight back-ends in addition to the standard back-ends.
+To test MRNet's ability to dynamically load shared libraries containing filter functions, you must specify the \code{-filter} flag. The \code{-lightweight} flag is used to run the tests using lightweight back-ends in addition to the standard back-ends.
 
 \subsection{Bugs, Questions, and Comments}\label{app:bugs-questions-and-comments}
 
