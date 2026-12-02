@@ -13,9 +13,9 @@ Network * Network::CreateNetworkFE(
 \end{apient}
 \apidesc{The front-end constructor method that is used to instantiate the MRNet process tree. \code{topology} is the path to a configuration file that describes the desired process tree topology.}
 
-\apidesc{\code{backend\_exe} is the path to the executable to be used for the application's back-end processes. \code{backend\_argv} is a null terminated list of arguments to pass to the back-end application upon creation (NOTE: \code{backend\_argv} shoud not contain the executable). If \code{backend\_exe} is NULL, no back-end processes will be started, and the leaves of the topology specified by topology will be instances of \code{mrnet\_commnode}.}
+\apidesc{\code{backend\_exe} is the path to the executable to be used for the application's back-end processes. \code{backend\_argv} is a null terminated list of arguments to pass to the back-end application upon creation (NOTE: \code{backend\_argv} should not contain the executable). If \code{backend\_exe} is NULL, no back-end processes will be started, and the leaves of the topology specified by topology will be instances of \code{mrnet\_commnode}.}
 
-\apidesc{attrs is a pointer to a map of attribute-value string pairs. attrs allows front-ends to programatically set the values to use for the MRNet and XPlat environment variables (see \tabref{tab:environment-variables-and-network-attributes}) -- MRNet will only query the environment for settings not given via attrs. On Cray XT, when communication or back-end processes of the MRNet tree are to be co-located with application processes, attrs must contain a string pair that provides either the ``CRAY\_ALPS\_APID'' or ``CRAY\_ALPS\_APRUN\_PID'' attribute value (see \tabref{tab:environment-variables-and-network-attributes} for a description of these attributes).}
+\apidesc{attrs is a pointer to a map of attribute-value string pairs. attrs allows front-ends to programmatically set the values to use for the MRNet and XPlat environment variables (see \tabref{tab:environment-variables-and-network-attributes}) -- MRNet will only query the environment for settings not given via attrs. On Cray XT, when communication or back-end processes of the MRNet tree are to be co-located with application processes, attrs must contain a string pair that provides either the ``CRAY\_ALPS\_APID'' or ``CRAY\_ALPS\_APRUN\_PID'' attribute value (see \tabref{tab:environment-variables-and-network-attributes} for a description of these attributes).}
 
 \apidesc{\code{rank\_backends} indicates whether the back-end process ranks should begin at 0, similar to MPI rank numbering, and defaults to true.}
 
@@ -69,12 +69,12 @@ bool Network::set_FailureRecovery( bool enable );
 \begin{apient}
 bool Network::has_Error( );
 \end{apient}
-\apidesc{\code{Network::has\_error} returns true if an error has occured during the last call to a \code{Network} method. \code{Network::print\_error} can be used to print a message describing the exact error.}
+\apidesc{\code{Network::has\_error} returns true if an error has occurred during the last call to a \code{Network} method. \code{Network::print\_error} can be used to print a message describing the exact error.}
 
 \begin{apient}
 ErrorCode Network::get_Error( );
 \end{apient}
-\apidesc{\code{Network::get\_Error} returns an ErrorCode for an error that occured during the last call to a \code{Network} method. \code{Network::get\_ErrorStr} can be used to retrieve a message string describing the error.}
+\apidesc{\code{Network::get\_Error} returns an ErrorCode for an error that occurred during the last call to a \code{Network} method. \code{Network::get\_ErrorStr} can be used to retrieve a message string describing the error.}
 
 \begin{apient}
 const char * Network::get_ErrorStr( ErrorCode code );
@@ -147,7 +147,7 @@ int Network::send(
 
 \apidesc{A return value of -1 indicates that the Network has experienced a terminal failure, and further attempts to send or receive data on the Network will fail. The return value 0 indicates a packet has been sent successfully.}
 
-\apidesc{NOTE: \code{tag} must have a value greather than or equal to the constant \code{FirstApplicationTag} defined by MRNet (\code{\#include "mrnet/Types.h"}). Tag values less than \code{FirstApplicationTag} are reserved for internal MRNet use.}
+\apidesc{NOTE: \code{tag} must have a value greater than or equal to the constant \code{FirstApplicationTag} defined by MRNet (\code{\#include "mrnet/Types.h"}). Tag values less than \code{FirstApplicationTag} are reserved for internal MRNet use.}
 
 \begin{apient}
 bool Network::enable_PerformanceData(
