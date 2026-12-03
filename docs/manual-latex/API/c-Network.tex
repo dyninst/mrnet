@@ -1,0 +1,62 @@
+\subsubsection{Class Network}\label{sec:c-api-reference-class-network}
+
+\begin{apient}
+Network_t * Network_CreateNetworkBE( int argc, char ** argv );
+\end{apient}
+\apidesc{The back-end constructor method. MRNet automatically passes the necessary information to the back-end process using the program argument vector (\code{argc/argv}) by inserting it after the user specified arguments. See \apiref{api:network-createnetworkbe}{Network * Network::CreateNetworkBE( int argc, char ** argv );} for more information on the required arguments.}
+
+\begin{apient}
+void delete_Network_t( Network_t * network );
+\end{apient}
+\apidesc{\code{delete\_Network\_t} acts as a destructor for the Network\_t object and cleans up internal structures before freeing the Network\_t pointer.}
+
+\begin{apient}
+void Network_waitfor_ShutDown( Network_t * network );
+\end{apient}
+\apidesc{\code{Network\_waitfor\_ShutDown} blocks until the network has been shut down.}
+
+\begin{apient}
+char Network_is_ShutDown( Network_t * network );
+\end{apient}
+\apidesc{Returns true if the network has been shut down.}
+
+\begin{apient}
+char* Network_get_LocalHostName( Network_t * network );
+\end{apient}
+\apidesc{\code{Network\_get\_LocalHostName} returns the name of the host where the process is running.}
+
+\begin{apient}
+Port Network_get_LocalPort( Network_t * network );
+\end{apient}
+\apidesc{\code{Network\_get\_LocalPort} returns the listening port of the local process.}
+
+\begin{apient}
+Rank Network_get_LocalRank( Network_t * network );
+\end{apient}
+\apidesc{\code{Network\_get\_LocalRank} returns the rank of the local process.}
+
+\begin{apient}
+int Network_recv(
+    Network_t * network,
+    int otag,
+    Packet_t * packet,
+    Stream_t * stream );
+\end{apient}
+\apidesc{\code{Network\_recv} is used to invoke a blocking stream-anonymous receive operation. Any packet available (i.e., addressed to any stream) will be returned in roughly FIFO order.}
+
+\apidesc{\code{otag} will be filled in with the integer tag value that was passed by the corresponding \code{Stream\_send} operation. \code{packet} is the packet that was received. A pointer to the Stream\_t to which the packet was addressed will be returned in \code{stream}.}
+
+\apidesc{A return value of -1 indicates an error and 1 indictes a success.}
+
+\begin{apient}
+int Network_recv_nonblock(
+    Network_t * network,
+    int otag,
+    Packet_t * packet,
+    Stream_t * stream );
+\end{apient}
+\apidesc{\code{Network\_recv\_nonblock} is used to invoke a non-blocking stream-anonymous receive operation. Any packet available (i.e., addressed to any stream) will be returned in roughly FIFO order.}
+
+\apidesc{\code{otag} will be filled in with the integer tag value that was passed by the corresponding \code{Stream\_send} operation. \code{packet} is the packet that was received. A pointer to the Stream\_t to which the packet was addressed will be returned in \code{stream}.}
+
+\apidesc{A return value of -1 indicates an error, 0 indicates no packets were available, and 1 indicates a success.}

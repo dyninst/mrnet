@@ -1,0 +1,108 @@
+\subsubsection{Class Packet}\label{sec:cpp-api-reference-class-packet}
+
+A Packet encapsulates a set of formatted data elements sent on a stream. Packets are created using a format string (e.g., ``\code{\%s \%d}'' describes a null-terminated string followed by a 32-bit integer, and the packet is said to contain two data elements). MRNet front-end and back-end processes typically do not create Packet instances, as they are automatically produced from the formatted data passed to \code{Stream::send} or \code{Network::send}. Each Packet is allocated using malloc of the C standard library, and therefore has the same byte alignment guarantees. \appref{app:format-strings} contains the full listing of data types that can be sent in a Packet.
+
+When receiving a packet via \code{Stream::recv}, \code{Network::recv}, or in a filter's input vector, the Packet instance is stored within a PacketPtr object. PacketPtr is a class based on the Boost shared\_ptr class, and helps with memory management of packets. A PacketPtr can be assumed to be equivalent to ``Packet *'', and all operations on packets require use of PacketPtr. Packets can be created explicitly using the constructors shown below, using the following method to instantiate a PacketPtr.
+
+\begin{lstlisting}
+PacketPtr new_pkt( new Packet(...) );
+\end{lstlisting}
+
+The corresponding lightweight backend API class is \secref{sec:c-api-reference-class-packet}.
+
+\begin{apient}
+Packet::Packet(
+    unsigned int stream_id,
+    int tag,
+    const char* format_str, ... );
+\end{apient}
+\apidesc{Constructs a Packet that can be sent on the stream with the given stream\_id. The packet is associated with a tag that can be used by receivers to identify the contents. \code{format\_str} is a format string describing the data elements in the packet. The variable arguments following \code{format\_str} should have the appropriate types for each data element. Note that for array data elements, an extra argument must be passed to hold each array's length. (See \appref{app:format-strings} for a full description.)}
+
+\begin{apient}
+Packet::Packet(
+    const char* format_str,
+    va_list data_elems,
+    unsigned int stream_id,
+    int tag );
+\end{apient}
+\apidesc{Works the same as the first Packet constructor, but allows for passing a \code{va\_list} in place of the variable arguments. This constructor is useful for libraries built on top of MRNet that allow users to specify packet format strings.}
+
+\begin{apient}
+Packet::Packet(
+    unsigned int stream_id,
+    int tag,
+    const void** data_elems,
+    const char* format_str );
+\end{apient}
+\apidesc{Works the same as the first Packet constructor, but allows for passing an array of data element pointers instead of the variable arguments. The \code{data\_elems} array must contain the same number of elements as indicated by \code{format\_str}.}
+
+\begin{apient}
+int Packet::get_Tag( );
+\end{apient}
+\apidesc{Returns the integer tag associated with this Packet.}
+
+\begin{apient}
+void Packet::set_Tag( int tag );
+\end{apient}
+\apidesc{Sets the integer tag associated with this Packet.}
+
+\begin{apient}
+unsigned int Packet::get_StreamId( );
+\end{apient}
+\apidesc{Returns the stream id associated with this Packet.}
+
+\begin{apient}
+void Packet::set_StreamId( unsigned int strm_id );
+\end{apient}
+\apidesc{Sets the stream id associated with this Packet to strm\_id.}
+
+\begin{apient}
+const char * Packet::get_FormatString( );
+\end{apient}
+\apidesc{Returns the character string specifying the data format of this Packet.}
+
+\begin{apient}
+int Packet::unpack( const char * format_str, ... );
+int Packet::unpack( va_list list, const char * format_str, bool );
+\end{apient}
+\apidesc{Extracts data contained within this Packet according to the \code{format\_str}, which must match that of the packet. \code{format\_str} is a format string describing the data in the packet (See \appref{app:format-strings} for a full description).}
+
+\apidesc{For the first version, the function arguments following \code{format\_str} should be pointers to the appropriate types of each data item. For string and array data types, new memory buffers to hold the data will be allocated using \code{malloc}, and it is the user's responsibility to free these strings and arrays. Note that for array data elements, an extra argument must be passed to hold each array's length.}
+
+\apidesc{For the second version, the va\_list list should contain the arguments corresponding to the varargs from the first version. The third parameter is a dummy parameter required by some compilers to distinguish the second version from the first version, and its value is ignored.}
+
+\apidesc{The return value 0 indicates success; -1 indicates the format string supplied did not match the packet or a failure in unpacking.}
+
+\begin{apient}
+void Packet::set_Tag( int tag );
+\end{apient}
+\apidesc{This method can be used to set the packet's tag value after it has been created.}
+
+\begin{apient}
+void Packet::set_Destinations( const Rank * bes, unsigned int num_bes );
+\end{apient}
+\apidesc{This method can be used to tell MRNet to deliver the packet to a specific set of back-ends, rather than all the back-ends addressed by the stream on which the packet is sent. bes should point to an array of back-end ranks, and num\_bes is the number of entries in the array.}
+
+\begin{apient}
+void Packet::set_DestroyData( bool destroy );
+\end{apient}
+\apidesc{This method can be used to tell MRNet whether or not to deallocate the string and array data members of a Packet. If \code{destroy} is true, string and array data members will be deallocated using free when the Packet destructor is executed - this assumes they were allocated using \code{malloc}. The default behavior for user-generated packets is not to deallocate (false). Turning on deallocation is useful in filter code that must allocate strings or arrays for output packets, which cannot be freed before the filter function returns.}
+
+\subsection{C API Reference}\label{sec:c-api-reference}
+
+In the MRNet lightweight back-end library, the MRNet C++ classes are mimicked for ease of use. With the exception of constructors/destructors, API calls in standard MRNet can be translated to their lightweight versions according to the following pattern:
+
+\begin{apient}
+return_type class::function_name( param1_type param1, ...);
+\end{apient}
+translates to:
+
+\begin{apient}
+return_type class_function_name(
+    class class_object,
+    param1_type param1, ...);
+\end{apient}
+\input{API/c-Network}
+\input{API/c-NetworkTopology}
+\input{API/c-Stream}
+\input{API/c-Packet}

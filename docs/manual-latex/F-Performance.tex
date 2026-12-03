@@ -1,0 +1,61 @@
+\section{MRNet Stream Performance Data}\label{app:mrnet-stream-performance-data}
+
+The primary abstraction for communication and data processing within MRNet is the stream, so performance metrics and contexts are associated with actions on a particular stream.
+
+All data is recorded as instances of a perf\_data\_t, which is simply a union type that can hold a 64-bit signed integer, a 64-bit unsigned integer, or a double precision float. As shown below, the data values can be accessed using the \code{i}, \code{u}, or \code{d} union fields.
+
+\begin{apient}
+    typedef union { int64_t i; uint64_t u; double d; } perfdata_t;
+\end{apient}
+Metrics define the type of performance data to record. The supported metric types are:
+
+* \code{PERFDATA\_MET\_NUM\_BYTES} : count of data bytes (uint64\_t)
+
+* \code{PERFDATA\_MET\_NUM\_PKTS} : count of data packets (uint64\_t)
+
+* \code{PERFDATA\_MET\_ELAPSED\_SEC} : elapsed seconds (double)
+
+* \code{PERFDATA\_MET\_CPU\_USR\_PCT} : percent CPU utilization by user (double)
+
+* \code{PERFDATA\_MET\_CPU\_USR\_PCT} : percent CPU utilization by system (double)
+
+* \code{PERFDATA\_MET\_MEM\_VIRT\_KB} : virtual memory footprint in KB (double)
+
+* \code{PERFDATA\_MET\_MEM\_PHYS\_KB} : physical memory footprint in KB (double)
+
+Contexts specify when to record data. The supported contexts are:
+
+* \code{PERFDATA\_CTX\_SEND} : when data is sent
+
+* \code{PERFDATA\_CTX\_RECV} : when data is received
+
+* \code{PERFDATA\_CTX\_FILT\_IN :} before executing transformation filter
+
+* \code{PERFDATA\_CTX\_FILT\_OUT}: after executing transformation filter
+
+* \code{PERFDATA\_CTX\_SYNCFILT\_IN :} before executing synchronization filter
+
+* \code{PERFDATA\_CTX\_SYNCFILT\_OUT}: after executing synchronization filter
+
+* \code{PERFDATA\_CTX\_NONE} : when data is collected
+
+\tabref{tab:metric-context-compatibility-matrix} shows which metrics are valid for a given context. When a metric is valid for only \code{CTX\_FILT\_OUT}, the metric is actually recorded through a combination of measurements at \code{CTX\_FILT\_IN} and \code{CTX\_FILT\_OUT}. When a metric is valid for only \code{CTX\_NONE}, the data is only recorded at the time it is collected. An example MRNet application that makes use of the Stream performance data collection facilities is provided in \code{\$MRNET\_ROOT\slash{}Examples\slash{}PerformanceData}.
+
+\begin{longtable}{|>{\small\ttfamily\bfseries}L{1.3in}|>{\small\ttfamily}C{0.8in}|>{\small\ttfamily}C{1.35in}|>{\small\ttfamily}C{1.35in}|>{\small\ttfamily}C{0.75in}|}
+\tablecaption{Metric-Context Compatibility Matrix}\label{tab:metric-context-compatibility-matrix}\\
+\hline
+\endfirsthead
+\caption[]{Metric-Context Compatibility Matrix}\\
+\hline
+\endhead
+ & CTX\_SEND\newline CTX\_RECV & CTX\_FILT\_IN\newline CTX\_SYNCFILT\_IN & CTX\_FILT\_OUT\newline CTX\_SYNCFILT\_OUT & CTX\_NONE \\* \hline
+MET\_NUM\_BYTES & yes & yes & yes & no \\* \hline
+MET\_NUM\_PKTS & yes & yes & yes & no \\* \hline
+MET\_ELAPSED\_SEC & no & no & yes & no \\* \hline
+MET\_CPU\_USR\_PCT & no & no & yes & no \\* \hline
+MET\_CPU\_SYS\_PCT & no & no & yes & no \\* \hline
+MET\_MEM\_VIRT\_KB & no & no & no & yes \\* \hline
+MET\_MEM\_PHYS\_KB & no & no & no & yes \\* \hline
+\end{longtable}
+
+NOTE: \code{MET\_CPU\_USR\_PCT}, \code{MET\_CPU\_SYS\_PCT}, \code{MET\_MEM\_VIRT\_KB}, and \code{MET\_MEM\_PHYS\_KB} are currently only supported for Linux.

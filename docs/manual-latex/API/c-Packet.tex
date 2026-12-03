@@ -1,0 +1,47 @@
+\subsubsection{Class Packet}\label{sec:c-api-reference-class-packet}
+
+When receiving a packet, it is stored within a Packet\_t object. Note that standard MRNet makes use of the PacketPtr object, which is based on the Boost library shared\_ptr class. However, in the lightweight back-end library, pointers to Packet\_t objects are used instead.
+
+\begin{apient}
+int Packet_get_Tag( Packet_t * packet );
+\end{apient}
+\apidesc{This method returns the integer tag associated with \code{packet}.}
+
+\begin{apient}
+void Packet_set_Tag( Packet_t * packet, int tag );
+\end{apient}
+\apidesc{This method sets the integer tag associated with \code{packet}.}
+
+\begin{apient}
+unsigned int Packet_get_StreamId( Packet_t * packet );
+\end{apient}
+\apidesc{This method returns the stream id associated with \code{packet}.}
+
+\begin{apient}
+void Packet_set_StreamId( Packet_t * packet, unsigned int strm_id );
+\end{apient}
+\apidesc{This method sets the stream id associated with \code{packet}.}
+
+\begin{apient}
+char* Packet_get_FormatString( Packet_t * packet );
+\end{apient}
+\apidesc{This method returns the character string specifying the data format of \code{packet}.}
+
+\begin{apient}
+void Packet_unpack(
+    Packet_t * packet,
+    const char * format_string, ... );
+\end{apient}
+\apidesc{This method extracts data elements contained within \code{packet} according to the \code{format\_string}, which must match that of \code{packet}. The function arguments following \code{format\_string} should be pointers to the appropriate types of each data element. For string and array data types, new memory buffers to hold the data will be allocated using \code{malloc}, and it is the user's responsibility to free these strings and arrays. Note that for array data elements, an extra argument must be passed to hold each array's length.}
+
+\apidesc{The return value 0 indicates success; -1 indicates the format string supplied did not match the packet or a failure in unpacking.}
+
+\begin{apient}
+void Packet_unpack_valist(
+    Packet_t * packet,
+    va_list arg_list,
+    const char * format_string );
+\end{apient}
+\apidesc{This method extracts data elements contained within \code{packet} according to the \code{format\_string}, which must match that of \code{packet}. The function arguments contained in the va\_list arg\_list should be pointers to the appropriate types of each data element. For string and array data types, new memory buffers to hold the data will be allocated using \code{malloc}, and it is the user's responsibility to free these strings and arrays. Note that for array data elements, an extra argument must be passed to hold each array's length. The fourth parameter}
+
+\apidesc{The return value 0 indicates success; -1 indicates the format string supplied did not match the packet or a failure in unpacking.}

@@ -1,0 +1,43 @@
+\section{Adding New Filters}\label{app:adding-new-filters}
+
+\subsection{Defining an MRNet Filter}\label{app:defining-an-mrnet-filter}
+
+A filter function has the following signature:
+
+\begin{apient}
+void filter_name(
+    std::vector< PacketPtr > & packets_in,
+    std::vector< PacketPtr > & packets_out,
+    std::vector< PacketPtr > & packets_out_reverse,
+    void ** filter_state,
+    PacketPtr & config_params,
+    const TopologyLocalInfo & topol_info );
+\end{apient}
+\code{packets\_in} is a reference to a vector of packets serving as input to the filter function. \code{packets\_out} is a reference to a vector into which output packets should be placed. When packets need to be sent in the reverse direction on the stream, \code{packets\_out\_reverse} can be used instead of \code{packets\_out}. Both \code{packets\_out} and \code{packets\_out\_reverse} can be used simultaneously. \code{filter\_state} may be used to define and maintain state specific to a filter instance. \code{config\_params} is a reference to a PacketPtr containing the current configuration settings for the filter instance, as can be set using \code{Stream::set\_FilterParameters}. Finally, topol\_info provides information that can be used by filters to determine the local process's placement in the topology, as well as access to the local Network object.
+
+For each filter function defined in a shared object file, there must be a const char * symbol named by the string formed by the concatenation of the filter function name and the suffix ``\code{\_format\_string}''. For instance, if the filter function is named \code{my\_filter\_func}, the shared object must define a symbol ``const char* \code{my\_filter\_func\_format\_string}''. The value of this string will be the MRNet format string describing the format of data that the filter can operate on. A value of \code{""} denotes that the filter can operate on packets containing arbitrary data.
+
+\subsection{Fault-Tolerant Filters}\label{app:fault-tolerant-filters}
+
+MRNet automatically recovers from failures of internal tree processes (i.e., those processes that are not the front-end (root) or back-ends (leaves)). As part of the recovery, MRNet will extract filter state from the children of a failed process and pass that state as input to each child's newly chosen parent. If you have a filter that maintains persistent state using \code{filter\_state}, you can provide an additional function within the shared object for your filter that MRNet may use to extract the state. The name of this extraction function should be the same as the filter name with the suffix ``\code{\_get\_state}'' appended. For instance, if the filter function is named my\_filter\_func, the extraction function should be named \code{my\_filter\_func\_get\_state}.
+
+A filter state extraction function has the following signature:
+
+\begin{apient}
+PacketPtr filter_name_get_state( void ** filter_state, int stream_id );
+\end{apient}
+\code{filter\_state} is a pointer to the state defined by the filter for the stream identified by \code{stream\_id}. This function should extract the necessary state and return a packet that can be passed as input to the filter function. Since the packet will be processed as a normal input packet for the filter, it's format must match that expected by the filter. A fault-tolerant filter example is provided in \code{\$MRNET\_ROOT\slash{}Examples\slash{}FaultRecovery}.
+
+\subsection{Creating and Using MRNet Filter Shared Object Files}\label{app:creating-and-using-mrnet-filter-shared-object-files}
+
+Since we use the C facility \code{dlopen} to dynamically load new filter functions, all C++ symbols must be exported. That is, the filter function, format string, and state extraction function definitions must fall within the statements:
+
+\code{extern "C" \{}
+
+and
+
+\code{\}}
+
+The file that contains the filter functions and format strings must be compiled into a valid shared object. For example, with the GNU C++ compiler on ELF systems, the options ``\code{-fPIC -shared -rdynamic}'' can be used. Please refer to your compiler documentation for the appropriate options for other compilers. You can also refer to the setting of the SOFLAGS variable in \code{\$MRNET\_ROOT\slash{}build\slash{}\$MRNET\_ARCH\slash{}Makefile.examples} to see the options chosen during the configure process for compiling the Example filter libraries.
+
+Additionally, front-end and back-end programs that will dynamically load filters must be built with compiler options that notify the linker to export global symbols (for GNU compilers, you can use ``-\code{Wl,-E}'').

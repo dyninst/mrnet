@@ -1,0 +1,56 @@
+\subsubsection{Class Stream}\label{sec:c-api-reference-class-stream}
+
+\begin{apient}
+Stream_t * Network_get_Stream( Network_t * network, unsigned int id );
+\end{apient}
+\apidesc{\code{Network\_get\_Stream} returns a pointer to a Stream\_t identified by \code{id}, or NULL on failure. Back-ends may pass their local rank as the \code{id} to retrieve a singlecast stream that can be used for non-filtered communication directly with the front-end.}
+
+\begin{apient}
+void delete_Stream_t( Stream_t * stream );
+\end{apient}
+\apidesc{\code{delete\_Stream\_t} acts as a destructor for the Stream\_t object and cleans up internal structures before freeing the Stream\_t pointer.}
+
+\begin{apient}
+unsigned int Stream_get_Id( Stream_t * stream );
+\end{apient}
+\apidesc{This method returns the integer identifier for this Stream\_t.}
+
+\begin{apient}
+int Stream_send(
+    Stream_t * stream,
+    int tag,
+    const char * format_string, ... );
+\end{apient}
+\apidesc{This method sends data on \code{stream}. \code{tag} is an integer that identifies the data to be sent by the stream. \code{format\_string} is a format string describing the types of the data elements (see \appref{app:format-strings} for a full description.) On success, \code{Stream\_send} returns 0; on failure, -1.}
+
+\apidesc{NOTE: \code{tag} must have a value greater than or equal to the constant \code{FirstApplicationTag} defined by MRNet (\code{\#include "mrnet\_lightweight\slash{}Types.h"}). Tag values less than \code{FirstApplicationTag} are reserved for internal MRNet use.}
+
+\begin{apient}
+int Stream_send_packet(
+    Stream_t * stream,
+    Packet_t * packet );
+\end{apient}
+\apidesc{This method sends packet on \code{stream}. On success, \code{Stream\_send}\_packet returns 0; on failure, -1.}
+
+\begin{apient}
+int Stream_flush( Stream_t * stream );
+\end{apient}
+\apidesc{This operation is currently not required in lightweight MRNet, as \code{Stream\_send} will deliver the data for network transmission. This method will always return the value 0 for success.}
+
+\begin{apient}
+int Stream_recv(
+    Stream_t * stream,
+    int * tag,
+    Packet_t * packet,
+    bool_t blocking );
+\end{apient}
+\apidesc{\code{Stream\_recv} invokes a stream-specific receive operation. Packets addressed to the passed \code{stream} will be returned, one-at-a-time, in FIFO order. If blocking is true, the operation will block until a packet is available for this stream; if false, the operation will return immediately.}
+
+\apidesc{\code{tag} will be filled in with the integer tag value that was passed by the corresponding \code{Stream::send} operation. \code{packet} is the received Packet\_t.}
+
+\apidesc{A return value of -1 indicates an error, 0 indicates no packet available for a non-blocking receieve, and 1 indicates a packet was found.}
+
+\begin{apient}
+char Stream_is_Closed( Stream_t * stream );
+\end{apient}
+\apidesc{This method returns the value 1 if the stream has been closed by the front-end, 0 otherwise.}

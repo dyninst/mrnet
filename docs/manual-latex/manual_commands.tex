@@ -1,0 +1,159 @@
+
+\usepackage{tikz}
+\usetikzlibrary{arrows,positioning,fit,shapes,decorations,decorations.pathmorphing,decorations.pathreplacing,calc,patterns,scopes,matrix,backgrounds}
+\usepackage{booktabs}
+%% tabularx lets a table size its own columns: l takes each column's
+%% natural width and X absorbs the rest, so the table fills \textwidth
+%% without any hand-computed widths to go stale.
+\usepackage{tabularx}
+%% longtable: the network settings table runs over several pages.
+\usepackage{longtable}
+\usepackage{xcolor}
+\usepackage[hyperindex,breaklinks]{hyperref}
+\usepackage{helvet}
+\usepackage{enumitem}
+\usepackage[letterpaper,margin=1in]{geometry}
+\graphicspath{{./}}
+\usepackage{listings}
+\usepackage{verbatim}
+\usepackage[T1]{fontenc}
+%% Courier for typewriter text, as in the FrameMaker manual.  Unlike
+%% Computer Modern's typewriter font it has a real bold, which sets the API
+%% declarations apart from their descriptions.
+\renewcommand{\ttdefault}{pcr}
+%% Captions in bold, as in the FrameMaker manual.
+\usepackage[labelfont=bf,textfont=bf]{caption}
+
+%% The running header and footer of the FrameMaker manual: "Page N" at the
+%% top right, the title and release at the foot.  The contents pages have
+%% the footer but no page number.  Each style sets every field: in fancyhdr
+%% before 4.0, what a \fancypagestyle sets stays set for the styles used
+%% after it.
+\usepackage{fancyhdr}
+\newcommand{\mrnetfooter}{%
+  \fancyfoot[L]{\textit{MRNet API Programmer's Guide}}%
+  \fancyfoot[R]{\textit{Release \MRNetRelease}}%
+  \renewcommand{\headrulewidth}{0pt}}
+\fancypagestyle{manual}{\fancyhf{}\fancyhead[R]{Page \thepage}\mrnetfooter}
+\fancypagestyle{contents}{\fancyhf{}\mrnetfooter}
+\pagestyle{manual}
+
+\setlength{\parindent}{0.0in}
+%% A little stretch, so a page that is full to the point does not overflow.
+\setlength{\parskip}{0.1in plus 2pt}
+
+%% An API declaration, verbatim and in bold, so it stands apart from its
+%% description.
+\makeatletter
+\newenvironment{apient}{%
+  \def\verbatim@font{\normalfont\ttfamily\bfseries\small}\verbatim}{\endverbatim}
+\makeatother
+
+\newcommand{\apidesc}[1]{%
+{\addtolength{\leftskip}{4em}%
+#1\par\medskip}
+}
+
+\newcommand{\declaredin}[1]{%
+\textbf{Declared in:} \code{#1}
+}
+
+\newcommand{\code}[1]{{\small\texttt{#1}}}
+
+%% Comments are meant to recede without becoming unreadable; a muted blue
+%% of roughly the lightness the old lightgray had.
+\definecolor{commentblue}{rgb}{0.40,0.55,0.75}
+
+%% One style for every code listing in every manual.  Keep it here: an
+%% \lstset outside a group is global and lasts to the end of the document,
+%% so a stray one in an input file silently restyles every later listing.
+%% A manual adds only its own emph list; everything else belongs here.
+%%
+%% breakatwhitespace keeps a wrap from landing inside an identifier, and
+%% postbreak marks the continuation so a wrapped line cannot be mistaken
+%% for one the author wrote that way.
+\lstset{
+  language={[GNU]C++},
+  basicstyle=\ttfamily\small,
+  keywordstyle=\ttfamily\color{purple},
+  commentstyle=\ttfamily\color{commentblue},
+  stringstyle=\ttfamily\color{orange},
+  emphstyle=\color{blue},
+  frame=leftline,
+  numbers=none,
+  numberstyle=\tiny,
+  numbersep=5pt,
+  showstringspaces=false,
+  breaklines=true,
+  breakatwhitespace=true,
+  postbreak=\mbox{\textcolor{red}{$\hookrightarrow$}\space},
+}
+
+%% Listings the text refers to by line number: the sample code and the
+%% complete example.
+\lstdefinestyle{numbered}{numbers=left,stepnumber=1}
+%% Code that belongs to the API entry above it, indented like \apidesc.
+\lstdefinestyle{indented}{xleftmargin=4em}
+%% Topology files and shell commands: not C++, so nothing to highlight.
+\lstdefinestyle{plain}{language={}}
+
+%% MRNet's identifiers are long (MRNET_TOPOLOGY_UPDATE_TIMEOUT_MSEC) and TeX
+%% will not hyphenate them, so a line holding one runs into the margin.
+%% Let a line break after any underscore, and give TeX some slack before it
+%% gives up on a paragraph.
+\let\mrnetunderscore\_
+\renewcommand{\_}{\mrnetunderscore\allowbreak}
+\setlength{\emergencystretch}{3em}
+
+%% Table columns: L is ragged right, so a narrow column of identifiers does
+%% not have to be justified, and C is centered.
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+%% Room between a cell's text and its rules, above and below, so that the
+%% lines of a cell do not touch them.
+\renewcommand{\arraystretch}{1.4}
+%% Tables sit at the left margin, as in the FrameMaker manual.
+\setlength{\LTleft}{0pt}
+
+\makeatletter
+
+%% Appendices are headed "Appendix A: Title" and their sections "A.1: Title",
+%% in the text and in the table of contents, as in the FrameMaker manual.
+%% \@seccntformat has to be expandable (hyperref expands it in an \edef), so
+%% the prefix is looked up by level name: \mrnet@appprefix@section exists,
+%% and \csname turns the others into \relax.
+\newcommand{\mrnet@appprefix@section}{\appendixname~}
+\newcommand{\mrnet@appnumberline}[1]{\appendixname~#1:\enspace}
+\newcommand{\mrnetappendixtoc}{%
+  \let\mrnet@l@section\l@section
+  \renewcommand{\l@section}[2]{\mrnet@l@section{\let\numberline\mrnet@appnumberline ##1}{##2}}}
+\g@addto@macro\appendix{%
+  \renewcommand{\@seccntformat}[1]{%
+    \csname mrnet@appprefix@#1\endcsname\csname the#1\endcsname:\enspace}%
+  \addtocontents{toc}{\protect\mrnetappendixtoc}}
+
+%% Figures and tables are listed in the table of contents, under the section
+%% that holds them.  The number is expanded at the caption: the entry is
+%% written when the page is shipped out, by which time a later float may
+%% have moved the counter on.
+\newcommand*{\l@captionentry}{\@dottedtocline{2}{3.8em}{3.2em}}
+%% Their PDF bookmarks sit at subsection level, so that one directly under
+%% an appendix is not two levels below its parent.
+\newcommand*{\toclevel@captionentry}{2}
+\newcommand{\mrnet@captiontoc}[3]{%
+  \begingroup
+  \edef\x{\endgroup\noexpand\addcontentsline{toc}{captionentry}%
+    {#1 #2: \unexpanded{#3}}}\x}
+\newcommand{\figurecaption}[1]{\caption{#1}\mrnet@captiontoc{\figurename}{\thefigure}{#1}}
+\newcommand{\tablecaption}[1]{\caption{#1}\mrnet@captiontoc{\tablename}{\thetable}{#1}}
+
+\makeatother
+
+%% Cross-references, worded as the FrameMaker manual worded them: a section
+%% by its title and page, an appendix by its letter, title and page.
+\newcommand{\secref}[1]{``\nameref{#1}'' on page~\pageref{#1}}
+\newcommand{\appref}[1]{Appendix~\ref{#1}: ``\nameref{#1}'' on page~\pageref{#1}}
+\newcommand{\figref}[1]{Figure~\ref{#1}}
+\newcommand{\tabref}[1]{Table~\ref{#1} on page~\pageref{#1}}
+%% An API entry, by the name of what it declares.
+\newcommand{\apiref}[2]{``\code{#2}'' on page~\pageref{#1}}

@@ -1,0 +1,15 @@
+\section{The MRNet API}\label{sec:the-mrnet-api}
+
+Standard MRNet relies on the back-end nodes supporting C++ libraries. However, we have also created a lightweight backend library with a pure C interface. The instantiation process is the same and both methods of process instantation are supported, although the API interface is slightly different.
+
+\subsection{C++ API Reference}\label{sec:cpp-api-reference}
+
+All classes are included in the \code{MRN} namespace. For this discussion, we do not explicitly include reference to the namespace; for example, when we reference the class \code{Network}, we are implying the class \code{MRN::Network}.
+
+In MRNet, there are five top-level classes: \code{Network}, \code{NetworkTopology}, \code{Communicator}, \code{Stream}, and \code{Packet}. The \code{Network} class primarily contains methods for instantiating and destroying MRNet process trees. The \code{NetworkTopology} class represents the interface for discovering details about the topology of an instantiated network. Application back-ends are referred to as end-points, and the \code{Communicator} class is used to reference a group of end-points. A communicator is used to establish a \code{Stream} for unicast, multicast, or broadcast communications via the MRNet infrastructure. The \code{Packet} class encapsulates the data packets that are sent on a stream. The public members of these classes are detailed below.
+
+\input{API/cpp-Network}
+\input{API/cpp-NetworkTopology}
+\input{API/cpp-Communicator}
+\input{API/cpp-Stream}
+\input{API/cpp-Packet}
