@@ -143,6 +143,14 @@ class Network: public Error {
     /* Turn Fault Recovery ON or OFF*/
     bool set_FailureRecovery( bool enable_recovery );
 
+    /* Detail text of a failed front end network creation */
+    // The detail text of the failure that made creating this front end network
+    // fail, e.g. "Failed to create front-end node: no free port in the range
+    // 20000 to 20001", or "" if there is none.  get_ErrorStr() only gives the
+    // generic text for the error code.  It is set while the network is being
+    // created, before the application gets the Network, so it needs no lock.
+    std::string get_ErrorDetail( void ) const;
+
     // END MRNET API
 
     virtual ~Network( );
@@ -154,6 +162,18 @@ class Network: public Error {
     PeerNodePtr get_OutletNode( Rank ) const ;
     
     void add_Callbacks();
+
+    // The listening port range from the MRNET_PORT_BASE and MRNET_PORT_COUNT
+    // settings.  Both are decimal numbers from 0 to 65535.  Returns true, with
+    // the range in base and count, if a range is configured; count is 0 when
+    // there is no limit other than port 65535.  Returns false if no range is
+    // configured (no base, or a base of 0), in which case the OS assigns
+    // listening ports; the count is ignored then.  Returns false too if a
+    // setting is invalid; that is the only case where error is not left empty
+    // (if error is not NULL), so that a caller can fail instead of silently
+    // letting the OS assign the ports.
+    bool get_ListeningPortRange( Port& base, unsigned int& count,
+                                 std::string* error=NULL );
 
 protected:
     static const char* FindCommnodePath(void);
@@ -235,6 +255,13 @@ protected:
     std::map< net_settings_key_t, std::string > _network_settings;
     std::map< net_settings_key_t, std::string >& get_SettingsMap();
     virtual void init_NetSettings(void);
+
+    // True for a network type whose nodes listen in the port range given by
+    // get_ListeningPortRange(); only the RSH network does.  The XT and CTI
+    // networks take MRNET_PORT_BASE as the port of their topology, and LIBI
+    // ignores it.  Declared after the other virtual methods, so that no slot
+    // of the virtual table moves.
+    virtual bool uses_ListeningPortRange(void) const { return false; }
 
     int get_StartupTimeout(void);
     void set_StartupTimeout( int new_timeout );
@@ -444,6 +471,14 @@ protected:
     PerfDataMgr * _perf_data;
 
     FilterInfoPtr _net_filters;
+
+    // Added last, so that nothing before it moves (see get_ErrorDetail()).
+    // Network objects are only created by the factory functions, never by
+    // application code, so growing this class does not break compiled filters.
+    std::string _error_detail;
+
+    // Like error(), and also records the formatted text for get_ErrorDetail().
+    void error_with_detail( ErrorCode e, Rank r, const char* fmt, ... );
 };
 
 } /* MRN namespace */

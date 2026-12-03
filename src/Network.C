@@ -8,6 +8,8 @@
 #include <sstream>
 #include <vector>
 #include <algorithm>
+#include <stdarg.h>
+#include <errno.h>
 #include <sys/types.h>
 #ifndef os_windows
 #include <sys/socket.h>
@@ -328,7 +330,12 @@ void Network::shutdown_Network(void)
         }
     }
 
-    if( is_LocalNodeParent() ) {
+    // If the EDT was never started (a front end whose listening socket could
+    // not be bound, see FrontEndNode::FrontEndNode), there is no thread to
+    // tell to shut down, and no listening port to connect to.  Without this
+    // test start_ShutDown() would connect to our own, never-bound port, and
+    // connectHost() retries a refused connection forever.
+    if( is_LocalNodeParent() && 0 != edt_tid ) {
         // Request the EDT to broadcast the shutdown message to our children, if any
         if( ! _edt->start_ShutDown() ) {
             mrn_dbg(1, mrn_printf(FLF, stderr,
@@ -508,6 +515,78 @@ int Network::broadcast_ShutDown(void)
     return rc;
 }
 
+// Parse a port setting: a decimal number from 0 to 65535 and nothing else.
+// strtoul() alone is not enough: with base 0 it reads "020000" as octal, and it
+// accepts a leading '-' or '+', leading blanks, and trailing characters.
+static bool parse_port_setting( const std::string& str, unsigned long& value )
+{
+    if( str.empty() )
+        return false;
+    for( size_t i = 0; i < str.size(); i++ ) {
+        if( str[i] < '0' || str[i] > '9' )
+            return false;
+    }
+    errno = 0;
+    value = strtoul( str.c_str(), NULL, 10 );
+    return ( errno == 0 && value <= 65535 );
+}
+
+bool Network::get_ListeningPortRange( Port& base, unsigned int& count,
+                                      std::string* error )
+{
+    if( error != NULL )
+        error->clear();
+
+    std::map< net_settings_key_t, std::string >::const_iterator b =
+        _network_settings.find( MRNET_PORT_BASE );
+    if( b == _network_settings.end() )
+        return false;
+
+    unsigned long ibase = 0;
+    if( ! parse_port_setting( b->second, ibase ) ) {
+        if( error != NULL )
+            *error = "invalid MRNET_PORT_BASE '" + b->second +
+                     "': expected a decimal number from 0 to 65535";
+        return false;
+    }
+    if( ibase == 0 )   // 0 means no range, as when the setting is not given
+        return false;
+
+    unsigned long icount = 0;
+    std::map< net_settings_key_t, std::string >::const_iterator c =
+        _network_settings.find( MRNET_PORT_COUNT );
+    if( c != _network_settings.end() &&
+        ! parse_port_setting( c->second, icount ) ) {
+        if( error != NULL )
+            *error = "invalid MRNET_PORT_COUNT '" + c->second +
+                     "': expected a decimal number from 0 to 65535";
+        return false;
+    }
+
+    base = (Port) ibase;
+    count = (unsigned int) icount;
+    return true;
+}
+
+std::string Network::get_ErrorDetail( void ) const
+{
+    return _error_detail;
+}
+
+void Network::error_with_detail( ErrorCode e, Rank r, const char* fmt, ... )
+{
+    // On the stack, not static: errors can be raised from several threads.
+    char buf[1024];
+
+    va_list arglist;
+    va_start( arglist, fmt );
+    vsnprintf( buf, sizeof(buf), fmt, arglist );
+    va_end( arglist );
+
+    _error_detail = buf;
+    error( e, r, "%s", buf );
+}
+
 std::map< net_settings_key_t, std::string >& Network::get_SettingsMap()
 {
     return _network_settings;
@@ -542,6 +621,9 @@ int Network::get_NetSettingKey( const std::string & s )
 
         else if( strcmp("MRNET_PORT_BASE", cstr) == 0 )
             ret = MRNET_PORT_BASE;
+
+        else if( strcmp("MRNET_PORT_COUNT", cstr) == 0 )
+            ret = MRNET_PORT_COUNT;
 
         else if( strcmp("MRNET_EVENT_WAIT_TIMEOUT_MSEC", cstr) == 0 )
             ret = MRNET_EVENT_WAIT_TIMEOUT_MSEC;
@@ -849,8 +931,10 @@ void Network::init_FrontEnd( const char * itopology,
     FrontEndNode* fen = CreateFrontEndNode( this, rootHost, rootRank );
     assert( fen != NULL );
     if( fen->has_Error() ) {
-        error( ERR_INTERNAL, rootRank, 
-               "Failed to create front-end node" );
+        std::string why = fen->get_BindErrorDetail();
+        error_with_detail( ERR_INTERNAL, rootRank,
+                           "Failed to create front-end node%s%s",
+                           why.empty() ? "" : ": ", why.c_str() );
         return;
     }
 
@@ -861,7 +945,7 @@ void Network::init_FrontEnd( const char * itopology,
         path = _network_settings[ MRNET_COMMNODE_PATH ];
     }
     if( path.empty() ) {
-        error( ERR_INTERNAL, rootRank, 
+        error_with_detail( ERR_INTERNAL, rootRank, 
                "path for mrnet_commnode is empty" );
         return;
     }
@@ -881,19 +965,19 @@ void Network::init_FrontEnd( const char * itopology,
     Stream* s = new_InternalStream( _bcast_communicator, TFILTER_TOPO_UPDATE, 
                                     SFILTER_TIMEOUT, TFILTER_TOPO_UPDATE_DOWNSTREAM );
     if(s == NULL) {
-        error( ERR_INTERNAL, rootRank, "failed to create topology update stream");
+        error_with_detail( ERR_INTERNAL, rootRank, "failed to create topology update stream");
         shutdown_Network();
         return;
     }
     if( s->get_Id() != TOPOL_STRM_ID ) {
-        error( ERR_INTERNAL, rootRank, "topology update stream id is wrong");
+        error_with_detail( ERR_INTERNAL, rootRank, "topology update stream id is wrong");
         shutdown_Network();
         return;
     }
 
     // set topology propagation stream timeout
     if( s->set_FilterParameters( FILTER_UPSTREAM_SYNC, "%ud", _topo_update_timeout_msec ) == -1) {
-        error( ERR_INTERNAL,  rootRank, "failed to set filter parameters");
+        error_with_detail( ERR_INTERNAL,  rootRank, "failed to set filter parameters");
         shutdown_Network();
         return;
     }
@@ -920,7 +1004,7 @@ void Network::init_FrontEnd( const char * itopology,
     parsed_graph = NULL;
 
     if( ! success ) {
-        error( ERR_NETWORK_FAILURE, rootRank,
+        error_with_detail( ERR_NETWORK_FAILURE, rootRank,
                "Failed to instantiate the network." );
         // some TBON processes may have been started, so tell them to go away
         shutdown_Network();
@@ -930,7 +1014,26 @@ void Network::init_FrontEnd( const char * itopology,
     // wait for startup confirmations
     mrn_dbg(5, mrn_printf(FLF, stderr, "Waiting for subtrees to report ... \n" ));
     if( ! get_LocalFrontEndNode()->waitfor_SubTreeInitDoneReports() ) {
-        error( ERR_INTERNAL, rootRank, "waitfor_SubTreeInitDoneReports() failed");
+        // A comm process that finds no free port in the listening port range
+        // exits without telling us, so the likely cause of the timeout is worth
+        // naming when a range is configured.  Only the RSH network uses the
+        // range; on the others the hint would blame a range that no comm
+        // process listened in.
+        Port range_base;
+        unsigned int range_count;
+        if( uses_ListeningPortRange() &&
+            get_ListeningPortRange( range_base, range_count ) ) {
+            error_with_detail( ERR_INTERNAL, rootRank,
+                "waitfor_SubTreeInitDoneReports() failed; if a comm process "
+                "found no free port in the range %u to %u, it exited without "
+                "reporting",
+                (unsigned int) range_base,
+                lastPortInRange( range_base, range_count ) );
+        }
+        else {
+            error_with_detail( ERR_INTERNAL, rootRank,
+                               "waitfor_SubTreeInitDoneReports() failed");
+        }
         shutdown_Network();
         return;
     }
@@ -945,7 +1048,7 @@ void Network::init_FrontEnd( const char * itopology,
     PacketPtr packet( new Packet(CTL_STRM_ID, PROT_PORT_UPDATE, 
                                  empty_str) );
     if( -1 == get_LocalFrontEndNode()->proc_PortUpdates(packet) ) {
-        error( ERR_INTERNAL, rootRank, "proc_PortUpdates() failed");
+        error_with_detail( ERR_INTERNAL, rootRank, "proc_PortUpdates() failed");
         shutdown_Network();
     }
 

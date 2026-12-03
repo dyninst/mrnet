@@ -75,8 +75,19 @@ Network::CreateNetworkIN( int argc, char* argv[] )
         const char* myhostname = argv[3];
         Rank myrank = (Rank)strtoul( argv[4], NULL, 10 );
 
+        // Two optional trailing arguments, the listening port range, are
+        // added by RSHParentNode::launch_InternalNode() when a range is
+        // configured.  Five arguments mean the OS assigns our port.
+        Port port_base = UnknownPort;
+        unsigned int port_count = 0;
+        if( argc >= 7 ) {
+            port_base = (Port)strtoul( argv[5], NULL, 10 );
+            port_count = (unsigned int)strtoul( argv[6], NULL, 10 );
+        }
+
         return new RSHNetwork( phostname, pport, prank,
-                               myhostname, myrank, true );
+                               myhostname, myrank, true,
+                               port_base, port_count );
     }
     else {
         mrn_dbg(1, mrn_printf(FLF, stderr, 
@@ -121,12 +132,31 @@ RSHNetwork::CreateInternalNode( Network* inetwork,
 {
     XPlat_Socket listeningSocket = idataSocket;
     Port listeningPort = idataPort;
+    Port rangeBase = UnknownPort;
+    unsigned int rangeCount = 0;
 
     // we build and bind our listening socket now
     // because other platforms need to have this information
     // in their initialization code, and it doesn't hurt us
     // to bind it early
-    int bRet = bindPort( &listeningSocket, &listeningPort, true /*non-blocking*/ );
+    int bRet;
+    if( idataPort == UnknownPort &&
+        get_ListeningPortRange( rangeBase, rangeCount ) ) {
+        // A listening port range is configured: take the first free port of
+        // it, and fail, saying so, if there is none.  We do not fall back to
+        // an OS-assigned port, which would silently defeat the range.
+        bRet = bindPortInRange( &listeningSocket, &listeningPort,
+                                rangeBase, rangeCount, true /*non-blocking*/ );
+        if( bRet == -1 ) {
+            fprintf( stderr, "MRNet comm process on %s: no free port in the "
+                     "range %u to %u\n", imy_hostname.c_str(),
+                     (unsigned int)rangeBase,
+                     lastPortInRange( rangeBase, rangeCount ) );
+        }
+    }
+    else {
+        bRet = bindPort( &listeningSocket, &listeningPort, true /*non-blocking*/ );
+    }
     if( bRet == -1 ) {
         mrn_dbg( 1, mrn_printf(FLF, stderr, 
                                "Failure: unable to instantiate network\n") );
@@ -167,12 +197,36 @@ RSHNetwork::RSHNetwork( const std::map< std::string, std::string >* iattrs )
                     _network_settings[ XPLAT_REMCMD ] = iter->second;
                 }
             }
+            // The front end node binds its listening port when it is created,
+            // which happens before Network::init_FE_NetSettings() converts
+            // iattrs, so take the listening port range here.
+            else if( 0 == strcmp(cstr, "MRNET_PORT_BASE") ) {
+                _network_settings[ MRNET_PORT_BASE ] = iter->second;
+            }
+            else if( 0 == strcmp(cstr, "MRNET_PORT_COUNT") ) {
+                _network_settings[ MRNET_PORT_COUNT ] = iter->second;
+            }
         }
 
     }
 
     // initialize XPlat from environment if not passed in iattrs
     char* envval;
+    // Likewise the listening port range: the attributes win, then the
+    // environment (which is also where the XT network reads MRNET_PORT_BASE).
+    // The two settings are one range, so they come from one place: the
+    // environment is only looked at when the attributes give neither.
+    // Mixing them (a base from the attributes and a count left over in the
+    // environment) would give a range nobody asked for.
+    if( _network_settings.find(MRNET_PORT_BASE) == _network_settings.end() &&
+        _network_settings.find(MRNET_PORT_COUNT) == _network_settings.end() ) {
+        envval = getenv( "MRNET_PORT_BASE" );
+        if( envval != NULL )
+            _network_settings[ MRNET_PORT_BASE ] = std::string( envval );
+        envval = getenv( "MRNET_PORT_COUNT" );
+        if( envval != NULL )
+            _network_settings[ MRNET_PORT_COUNT ] = std::string( envval );
+    }
     if( _network_settings.find(XPLAT_RSH) == _network_settings.end() ) {
         envval = getenv( "XPLAT_RSH" );
         if( envval != NULL )
@@ -192,9 +246,23 @@ RSHNetwork::RSHNetwork( const std::map< std::string, std::string >* iattrs )
 
 // BE and IN constructor
 RSHNetwork::RSHNetwork( const char* phostname, Port pport, Rank prank,
-                        const char* myhostname, Rank myrank, bool isInternal )
+                        const char* myhostname, Rank myrank, bool isInternal,
+                        Port portBase, unsigned int portCount )
 {
     if( isInternal ) {
+        // Record the listening port range our parent gave us, if any, before
+        // the internal node is created: CreateInternalNode() binds with it,
+        // and this node passes it on to the comm processes it launches.
+        if( portBase != UnknownPort ) {   // UnknownPort is 0: no range
+            char buf[16];
+            snprintf( buf, sizeof(buf), "%u", (unsigned int) portBase );
+            _network_settings[ MRNET_PORT_BASE ] = std::string( buf );
+            if( portCount != 0 ) {
+                snprintf( buf, sizeof(buf), "%u", portCount );
+                _network_settings[ MRNET_PORT_COUNT ] = std::string( buf );
+            }
+        }
+
         // initialize as a Network IN
         Network::init_InternalNode( phostname,
                                     pport,

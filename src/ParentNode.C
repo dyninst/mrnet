@@ -34,7 +34,8 @@ ParentNode::ParentNode( Network* inetwork,
                         std::string const& UNUSED(myhost),
                         Rank UNUSED(myrank),
                         int listeningSocket /* = -1 */,
-                        Port UNUSED(listeningPort) /* = UnknownPort */ )
+                        Port UNUSED(listeningPort) /* = UnknownPort */,
+                        bool useListeningPortRange /* = false */ )
     : _network( inetwork ),
       _num_children( 0 ),
       _num_children_to_del( 0 ),
@@ -51,11 +52,47 @@ ParentNode::ParentNode( Network* inetwork,
         listening_sock_fd = 0; // force system to create socket and assign port
         _port = UnknownPort;
 
-        mrn_dbg( 3, mrn_printf(FLF, stderr, "Calling bind_to_port(%d)\n", _port ));
-
-        if( bindPort( &listening_sock_fd, &_port, true /*non-blocking*/ ) == -1 ) {
-            error( ERR_SYSTEM, _rank, "bindPort(%d)", _port );
+        Port portBase = UnknownPort;
+        unsigned int portCount = 0;
+        std::string rangeError;
+        bool haveRange = useListeningPortRange &&
+            inetwork->get_ListeningPortRange( portBase, portCount, &rangeError );
+        if( ! rangeError.empty() ) {
+            // A setting of the range is invalid.  Fail, naming it, rather than
+            // let the OS assign the port, which would silently defeat the
+            // range the user asked for.
+            _bind_error_detail = rangeError;
+            error( ERR_SYSTEM, _rank, "%s", rangeError.c_str() );
             return;
+        }
+        if( haveRange ) {
+            // A listening port range was requested (to keep MRNet's ports
+            // inside a firewall window): listen on its first free port, and
+            // fail, naming the range, if there is none.  We do not fall back
+            // to an OS-assigned port, which would silently defeat the range.
+            unsigned int last = lastPortInRange( portBase, portCount );
+            mrn_dbg( 3, mrn_printf(FLF, stderr, "Calling bindPortInRange(%u-%u)\n",
+                                   (unsigned int)portBase, last ));
+            if( bindPortInRange( &listening_sock_fd, &_port, portBase, portCount,
+                                 true /*non-blocking*/ ) == -1 ) {
+                char msg[128];
+                snprintf( msg, sizeof(msg), "no free port in the range %u to %u",
+                          (unsigned int)portBase, last );
+                _bind_error_detail = msg;
+                error( ERR_SYSTEM, _rank, "%s", msg );
+                return;
+            }
+        }
+        else {
+            mrn_dbg( 3, mrn_printf(FLF, stderr, "Calling bind_to_port(%d)\n", _port ));
+
+            if( bindPort( &listening_sock_fd, &_port, true /*non-blocking*/ ) == -1 ) {
+                char msg[64];
+                snprintf( msg, sizeof(msg), "bindPort(%d)", _port );
+                _bind_error_detail = msg;
+                error( ERR_SYSTEM, _rank, "%s", msg );
+                return;
+            }
         }
     }
 

@@ -221,6 +221,8 @@ if [ "$local" == "true" ]; then
     run_test "test_arrays_FE" "test_arrays_BE" "local" "" ""
     echo
     run_test "test_MultStreams_FE" "test_MultStreams_BE" "local" "" ""
+    echo
+    run_test "test_PortRange_FE" "test_PortRange_BE" "local" "" ""
     echo 
     run_test "test_NativeFilters_FE" "test_NativeFilters_BE" "local" "" "" 
     echo

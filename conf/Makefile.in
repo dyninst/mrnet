@@ -219,7 +219,8 @@ STD_TESTS_FE = $(BINDIR)/test_basic_FE \
                $(BINDIR)/test_arrays_FE \
                $(BINDIR)/test_NativeFilters_FE \
                $(BINDIR)/test_DynamicFilters_FE \
-               $(BINDIR)/test_MultStreams_FE
+               $(BINDIR)/test_MultStreams_FE \
+               $(BINDIR)/test_PortRange_FE
 
 STD_TESTS_BE = $(BINDIR)/test_basic_BE  \
                $(BINDIR)/microbench_BE \
@@ -227,7 +228,8 @@ STD_TESTS_BE = $(BINDIR)/test_basic_BE  \
                $(BINDIR)/test_arrays_BE \
                $(BINDIR)/test_NativeFilters_BE \
                $(BINDIR)/test_DynamicFilters_BE \
-               $(BINDIR)/test_MultStreams_BE
+               $(BINDIR)/test_MultStreams_BE \
+               $(BINDIR)/test_PortRange_BE
 
 STD_TESTS_BE_LIGHTWEIGHT = $(BINDIR)/test_basic_BE_lightweight \
                            $(BINDIR)/microbench_BE_lightweight \

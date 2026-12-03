@@ -174,6 +174,25 @@ RSHParentNode::launch_InternalNode( std::string ihostname, Rank irank,
     args.push_back( ihostname );
     args.push_back( rank_str );
 
+    // If a listening port range is configured, pass it to the comm process as
+    // two optional arguments after the five positional ones; see
+    // Network::CreateNetworkIN().  The comm process binds its listening socket
+    // before it can receive anything from us, and ssh does not forward our
+    // environment, so the command line is the only way to tell it.  A comm
+    // process started with just five arguments (the Cray path, or no range
+    // configured) lets the OS assign its port.
+    Port port_base = UnknownPort;
+    unsigned int port_count = 0;
+    if( _network->get_ListeningPortRange( port_base, port_count ) ) {
+        char port_base_str[16];
+        char port_count_str[16];
+        snprintf( port_base_str, sizeof(port_base_str), "%u",
+                  (unsigned int) port_base );
+        snprintf( port_count_str, sizeof(port_count_str), "%u", port_count );
+        args.push_back( port_base_str );
+        args.push_back( port_count_str );
+    }
+
     if( XPlat::Process::Create( ihostname, icommnode_exe, args ) != 0 ){
         int err = XPlat::Process::GetLastError();
         

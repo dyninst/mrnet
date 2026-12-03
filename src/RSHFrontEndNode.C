@@ -12,7 +12,8 @@ RSHFrontEndNode::RSHFrontEndNode( Network* inetwork,
                                   std::string const& ihostname,
                                   Rank irank )
   : CommunicationNode( ihostname, UnknownPort, irank ),
-    ParentNode( inetwork, ihostname, irank ),
+    ParentNode( inetwork, ihostname, irank, -1, UnknownPort,
+                true /*listen in the configured port range, if any*/ ),
     RSHParentNode(),
     FrontEndNode( inetwork, ihostname, irank )
 {

@@ -60,13 +60,14 @@ int connectHost( XPlat_Socket *sock_in, const std::string & hostname,
 }
 
 int bindPort( XPlat_Socket *sock_in, XPlat_Port *port_in, 
-              bool nonblock /*=false*/ )
+              bool nonblock /*=false*/, bool quiet_if_busy /*=false*/ )
 {
     XPlat_Socket sock = *sock_in;
     XPlat_Port port = *port_in;
     bool rc = XPlat::SocketUtils::CreateListening( sock, 
                                                    port, 
-                                                   nonblock );
+                                                   nonblock,
+                                                   quiet_if_busy );
     if( rc ) {
         *sock_in = sock;
         *port_in = port;
@@ -78,6 +79,58 @@ int bindPort( XPlat_Socket *sock_in, XPlat_Port *port_in,
         return -1;
     }
 
+}
+
+/* Listen on the first free port of the range port_base through
+ * port_base+port_count-1 (through 65535 if port_count is 0).  bindPort()
+ * binds and listens on exactly the port it is given and fails if it cannot,
+ * so a busy port simply moves the search to the next one.  Two processes
+ * racing for the same port can both bind() it, because the socket has
+ * SO_REUSEADDR set, but only one listen() succeeds; the other fails with
+ * EADDRINUSE and also moves on, so no two nodes end up on the same port.  If
+ * every port of the range fails we return -1 rather than letting the OS pick
+ * a port, because the range exists to keep MRNet's listening ports inside a
+ * firewall window.
+ */
+int bindPortInRange( XPlat_Socket *sock_in, XPlat_Port *port_in,
+                     XPlat_Port port_base, unsigned int port_count,
+                     bool nonblock /*=false*/ )
+{
+    unsigned int first = (unsigned int) port_base;
+    unsigned int last = lastPortInRange( port_base, port_count );
+    if( first == 0 ) {
+        mrn_dbg( 1, mrn_printf(FLF, stderr, "port range must not start at 0\n") );
+        return -1;
+    }
+
+    for( unsigned int p = first; p <= last; p++ ) {
+        XPlat_Socket sock = *sock_in;
+        XPlat_Port port = (XPlat_Port) p;
+        // Most ports of a busy range fail; keep XPlat quiet about each one.
+        // If none works we return -1 and our caller reports the whole range.
+        if( bindPort( &sock, &port, nonblock, true /*quiet if busy*/ ) == 0 ) {
+            *sock_in = sock;
+            *port_in = port;
+            return 0;
+        }
+    }
+
+    mrn_dbg( 1, mrn_printf(FLF, stderr,
+                           "failed to bind any port in range %u-%u\n",
+                           first, last) );
+    return -1;
+}
+
+unsigned int lastPortInRange( XPlat_Port port_base, unsigned int port_count )
+{
+    // Work in unsigned int so port_base + port_count cannot wrap around
+    unsigned int last = 65535;
+    if( port_count != 0 ) {
+        unsigned int count_last = (unsigned int) port_base + port_count - 1;
+        if( count_last < last )
+            last = count_last;
+    }
+    return last;
 }
 
 int getSocketConnection( XPlat_Socket bound_socket,

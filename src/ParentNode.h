@@ -35,8 +35,19 @@ class ParentNode: public virtual Error,
                 std::string const& myhost, 
                 Rank myrank,
                 int listeningSocket = -1,
-                Port listeningPort = UnknownPort );
+                Port listeningPort = UnknownPort,
+                // If true, and this node binds its own socket (listeningSocket
+                // == -1), listen on the first free port of the listening port
+                // range of the Network (see Network::get_ListeningPortRange())
+                // when one is configured.  If false, or no range is
+                // configured, the OS assigns the port.
+                bool useListeningPortRange = false );
     virtual ~ParentNode(void);
+
+    // Why the constructor could not bind a listening socket, e.g. "no free port
+    // in the range 20000 to 20001" or "invalid MRNET_PORT_BASE 'abc': ...", or
+    // "" if it did.
+    std::string get_BindErrorDetail( void ) const { return _bind_error_detail; }
 
     int recv_PacketsFromChildren( std::list< PacketPtr > & ipackets,
                                   bool blocking = true ) const;
@@ -115,6 +126,10 @@ class ParentNode: public virtual Error,
     int abort_ControlProtocol( struct ControlProtocol &cp );
     XPlat_Socket listening_sock_fd;
 
+    // Text of the failure to bind the listening socket, "" if there was none.
+    // Set only by the constructor, so it needs no lock.  Kept here, not in
+    // the public Error class, so that no public class changes size.
+    std::string _bind_error_detail;
 };
 
 

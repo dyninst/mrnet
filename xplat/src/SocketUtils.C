@@ -174,7 +174,8 @@ bool Connect( const std::string &hostname,
 
 bool CreateListening( XPlat_Socket& sock, 
                       XPlat_Port& port, 
-                      bool nonblock /*=false*/ )
+                      bool nonblock /*=false*/,
+                      bool quiet_if_busy /*=false*/ )
 {
     static int backlog = 128;
     int err;
@@ -240,7 +241,10 @@ bool CreateListening( XPlat_Socket& sock,
         if( -1 == bind(_sock, (sockaddr*)&local_addr, sizeof(local_addr)) ) {
             err = XPlat::NetUtils::GetLastError();
             err_str = XPlat::Error::GetErrorString( err );
-            xplat_dbg( 1, xplat_printf(FLF, stderr,
+            // A caller that is searching a range of ports expects most of them
+            // to be busy; do not report each one as an error.
+            int level = ( quiet_if_busy && XPlat::Error::EAddrInUse(err) ) ? 3 : 1;
+            xplat_dbg( level, xplat_printf(FLF, stderr,
                                   "bind() to static port %d failed with '%s'\n",
                                    _port, err_str.c_str()) );
             XPlat::SocketUtils::Close( _sock );
@@ -253,7 +257,12 @@ bool CreateListening( XPlat_Socket& sock,
     if( -1 == listen(_sock, backlog) ) {
         err = XPlat::NetUtils::GetLastError();
         err_str = XPlat::Error::GetErrorString( err );
-        xplat_dbg( 1, xplat_printf(FLF, stderr,
+        // With SO_REUSEADDR, two sockets can both bind() the same port while
+        // neither is listening yet; the second listen() then fails with
+        // EADDRINUSE.  For a caller that searches a range of ports that is a
+        // busy port like any other, so treat it as bind() does above.
+        int level = ( quiet_if_busy && XPlat::Error::EAddrInUse(err) ) ? 3 : 1;
+        xplat_dbg( level, xplat_printf(FLF, stderr,
                               "listen() failed with '%s'\n", err_str.c_str() ) );
         XPlat::SocketUtils::Close( _sock );
         return false;
