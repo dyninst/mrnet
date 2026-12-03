@@ -87,6 +87,11 @@ void Network::print_error( const char * error_msg );
 \apidesc{\code{Network::print\_error} prints a message to stderr describing the last error encountered during a Network method. It first prints the null-terminated string \code{error\_msg} followed by a colon, then the actual error message followed by a newline.}
 
 \begin{apient}
+std::string Network::get_ErrorDetail( ) const;
+\end{apient}
+\apidesc{\code{Network::get\_ErrorDetail} returns the text describing why \code{Network::CreateNetworkFE} failed to create the network, for example ``Failed to create front-end node: no free port in the range 20000 to 20001'', or an empty string if there is none. \code{Network::get\_ErrorStr} gives only the generic message for the error code.}
+
+\begin{apient}
 std::string Network::get_LocalHostName();
 \end{apient}
 \apidesc{\code{Network::get\_LocalHostName} returns the name of the host on which the local MRNet process is running.}
