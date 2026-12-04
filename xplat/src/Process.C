@@ -93,7 +93,7 @@ Process::SplitArgString(std::string argString, std::vector<std::string> & args) 
 
 int
 Process::CreateRemote( const std::string& host,
-                       const std::string& cmd,
+                       const std::string&,
                        const std::vector<std::string>& args )
 {
     assert( host.length() > 0 );
