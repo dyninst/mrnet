@@ -2,7 +2,7 @@
 
 Instances of Stream are network specific, so their creation methods are functions of an instantiated Network object. The corresponding lightweight backend API class is \secref{sec:c-api-reference-class-stream}.
 
-MRNet provides two types of streams, homegenous and heterogeneous. Homogenous streams use the same filters at every process participating in the stream, while heterogeneous streams allow for different filters to be used at different processes.
+MRNet provides two types of streams, homogeneous and heterogeneous. Homogeneous streams use the same filters at every process participating in the stream, while heterogeneous streams allow for different filters to be used at different processes.
 
 \begin{apient}
 Stream * Network::new_Stream(
@@ -11,7 +11,7 @@ Stream * Network::new_Stream(
     int up_syncfilter_id = SFILTER_WAITFORALL,
     int down_transfilter_id = TFILTER_NULL );
 \end{apient}
-\apidesc{This version of \code{Network::new\_Stream} is used to create a homogenous Stream object attached to the end-points specified by a Communicator object \code{comm}.}
+\apidesc{This version of \code{Network::new\_Stream} is used to create a homogeneous Stream object attached to the end-points specified by a Communicator object \code{comm}.}
 
 \apidesc{\code{up\_transfilter\_id} specifies the transformation filter to apply to data flowing upstream from the application back-ends toward the front-end; the default value is TFILTER\_NULL.}
 
@@ -26,7 +26,7 @@ Stream * Network::new_Stream(
     std::string sync_filters,
     std::string ds_filters );
 \end{apient}
-\apidesc{This version of \code{Network::new\_Stream} is used to creae a heterogeneous Stream object. Users specify where packet filters are placed within the tree. Like the homogenous version of \code{Network::new\_Stream}, the end-points are specified by the \code{comm} argument.}
+\apidesc{This version of \code{Network::new\_Stream} is used to create a heterogeneous Stream object. Users specify where packet filters are placed within the tree. Like the homogeneous version of \code{Network::new\_Stream}, the end-points are specified by the \code{comm} argument.}
 
 \apidesc{Strings are used to specify the filter placements, with the following syntax: ``filter\_id =\textgreater{} rank; [filter\_id =\textgreater{} rank; ...]''. If ``*'' is specified as the rank for an assignment, the filter will be assigned to all ranks that have not already been assigned. If a rank within \code{comm} is not assigned a filter, it will use the default filter. See \code{\$MRNET\_ROOT\slash{}Examples\slash{}HeterogeneousFilters} for an example of using \code{Network::new\_Stream} to specify different filter types to be used within the same stream.}
 
@@ -79,7 +79,7 @@ int Stream::send( PacketPtr & pkt );
 
 \apidesc{On success, \code{Stream::send} returns 0; on failure -1.}
 
-\apidesc{NOTE: \code{tag} must have a value greather than or equal to the constant \code{FirstApplicationTag} defined by MRNet (\code{\#include "mrnet/Types.h"}). Tag values less than \code{FirstApplicationTag} are reserved for internal MRNet use.}
+\apidesc{NOTE: \code{tag} must have a value greater than or equal to the constant \code{FirstApplicationTag} defined by MRNet (\code{\#include "mrnet/Types.h"}). Tag values less than \code{FirstApplicationTag} are reserved for internal MRNet use.}
 
 \begin{apient}
 int Stream::flush();
@@ -158,13 +158,13 @@ bool Stream::collect_PerformanceData(
     perfdata_context_t context,
     int aggr_filter_id = TFILTER_ARRAY_CONCAT );
 \end{apient}
-\apidesc{\code{Stream::collect\_PerformanceData} collects the recorded performance data for the specified \code{metric} type for the given \code{context}. The collected data is returned in a \code{rank\_perfdata\_map}, which associates individual node ranks to a \code{std::vector< perf\_data\_t >} containing the recorded data instances. After collection, the recorded data at each nodeis discarded. Returns true on success, false otherwise.}
+\apidesc{\code{Stream::collect\_PerformanceData} collects the recorded performance data for the specified \code{metric} type for the given \code{context}. The collected data is returned in a \code{rank\_perfdata\_map}, which associates individual node ranks to a \code{std::vector< perf\_data\_t >} containing the recorded data instances. After collection, the recorded data at each node is discarded. Returns true on success, false otherwise.}
 
 \apidesc{Users can aggregate the recorded data across nodes by specifying a transformation filter with \code{aggr\_filter\_id}. Note that only the built-in filter types of TFILTER\_SUM, TFILTER\_MIN, TFILTER\_MAX, TFILTER\_AVG, and TFILTER\_ARRAY\_CONCAT are supported. By default, performance data from each node is concatenated, and results contains every recorded data instance for each node. If the summary aggregation filters are used, results will contain a single associated pair. The rank for this pair is equal to -1$\times$(number of aggregated ranks), and the vector contains one or more aggregated instances.}
 
 \begin{apient}
 void Stream::print_PerformanceData(
-    perfdata_context_t metric,
+    perfdata_metric_t metric,
     perfdata_context_t context );
 \end{apient}
 \apidesc{\code{Stream::print\_PerformanceData} prints recorded performance data of the specified \code{metric} type for the given \code{context}. At each rank, the data is printed to the MRNet log files and then discarded.}

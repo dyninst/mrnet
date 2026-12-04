@@ -38,22 +38,22 @@ Rank Network_get_LocalRank( Network_t * network );
 \begin{apient}
 int Network_recv(
     Network_t * network,
-    int otag,
+    int * otag,
     Packet_t * packet,
-    Stream_t * stream );
+    Stream_t ** stream );
 \end{apient}
 \apidesc{\code{Network\_recv} is used to invoke a blocking stream-anonymous receive operation. Any packet available (i.e., addressed to any stream) will be returned in roughly FIFO order.}
 
 \apidesc{\code{otag} will be filled in with the integer tag value that was passed by the corresponding \code{Stream\_send} operation. \code{packet} is the packet that was received. A pointer to the Stream\_t to which the packet was addressed will be returned in \code{stream}.}
 
-\apidesc{A return value of -1 indicates an error and 1 indictes a success.}
+\apidesc{A return value of -1 indicates an error and 1 indicates a success.}
 
 \begin{apient}
 int Network_recv_nonblock(
     Network_t * network,
-    int otag,
+    int * otag,
     Packet_t * packet,
-    Stream_t * stream );
+    Stream_t ** stream );
 \end{apient}
 \apidesc{\code{Network\_recv\_nonblock} is used to invoke a non-blocking stream-anonymous receive operation. Any packet available (i.e., addressed to any stream) will be returned in roughly FIFO order.}
 

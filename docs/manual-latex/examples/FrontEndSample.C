@@ -10,6 +10,6 @@ front_end_main(...) {
     comm = net->get_BroadcastCommunicator( );
     stream = net->new_Stream(comm, TFILTER_SUM, SFILTER_WAITFORALL);
     stream->send(tag, "%d", SUM_INIT);
-    stream->recv(&tag, packet)
+    stream->recv(&tag, packet);
     packet->unpack("%f", &result);
 }
