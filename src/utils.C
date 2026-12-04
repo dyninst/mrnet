@@ -187,7 +187,7 @@ void mrn_printf_setup( int rank, node_type_t type )
         char node_type[3];
         char host[256];
         char logdir[256];
-        char logfile[512];
+        char logfile[sizeof(node_type) + sizeof(host) + sizeof(logdir) + 64];
         logfile[0] = '\0';
 
         switch( type ) {
