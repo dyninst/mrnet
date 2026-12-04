@@ -139,15 +139,20 @@ void PerfDataMgr::print( perfdata_metric_t met, perfdata_context_t ctx )
     size += strlen(mi->name);
     size += strlen(perfdata_context_names[(unsigned)ctx]);
     report = (char*)malloc(sizeof(char)*size);
-    sprintf( report, "PERFDATA @ T=%d.%06dsec: %s %s -",
+    int pres = sprintf( report, "PERFDATA @ T=%d.%06dsec: %s %s -",
              (int)tv.tv_sec-MRN_RELEASE_DATE_SECS, (int)tv.tv_usec, mi->name, 
              perfdata_context_names[(unsigned)ctx] );
 
 #else
-    asprintf( &report, "PERFDATA @ T=%d.%06dsec: %s %s -",
+    int pres = asprintf( &report, "PERFDATA @ T=%d.%06dsec: %s %s -",
               (int)tv.tv_sec-MRN_RELEASE_DATE_SECS, (int)tv.tv_usec, mi->name, 
               perfdata_context_names[(unsigned)ctx] );
 #endif
+
+    if(pres == -1) {
+      perror("Failed to create print buffer");
+      return;
+    }
 
     for( iter = data.begin() ; iter != data.end(); iter++ ) {
         if( mi->type == PERFDATA_TYPE_UINT ) {

@@ -64,7 +64,11 @@ int NetUtils::FindNumberOfLocalNetworkInterfaces( void )
 
 #if defined( SIOCGIFCOUNT )
     //Try SIOCIFCOUNT request first (not always implemented).
-    int ioctl_ret = ioctl(fd, SIOCGIFCOUNT, (char *)&num_ifs);
+    if(ioctl(fd, SIOCGIFCOUNT, (char *)&num_ifs) == -1) {
+      perror("ioctl failed");
+      return -1;
+    }
+
     if( num_ifs >= 0 ){
         close(fd);
         return num_ifs;
@@ -126,7 +130,10 @@ NetUtils::FindLocalNetworkInterfaces( std::vector< NetUtils::NetworkAddress >& l
 
 #if defined( SIOCGIFCOUNT )
     //Try SIOCIFCOUNT request first (not always implemented).
-    int ioctl_ret = ioctl(fd, SIOCGIFCOUNT, (char *)&num_ifs);
+    if(ioctl(fd, SIOCGIFCOUNT, (char *)&num_ifs) == -1) {
+      perror("ioctl failed");
+      return -1;
+    }
 #endif /* SIOCGIFNUM */
 
     if( num_ifs > 0 ){

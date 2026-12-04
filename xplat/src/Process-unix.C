@@ -92,7 +92,9 @@ Process::CreateLocal( const std::string& cmd,
         int eret = execvp( cmd.c_str(), argv );
 
         // the exec failed - tell our parent and bail
-        write( epipe[1], (char*)&eret, sizeof(eret) );
+        if(write( epipe[1], (char*)&eret, sizeof(eret)) == -1) {
+          perror("Failed to write to parent");
+        }
         close( epipe[1] );
         delete[] argv;
 
