@@ -1,4 +1,8 @@
-// Copyright Paradyn, 2026: contact jolly@cs.wisc.edu for details
+/****************************************************************************
+ *  Copyright 2003-2026 Dorian C. Arnold, Philip C. Roth, Barton P. Miller  *
+ *                  Detailed MRNet usage rights in "LICENSE" file.          *
+ ****************************************************************************/
+
 
 #if !defined( physical_operator_h )
 #define physical_operator_h 1
