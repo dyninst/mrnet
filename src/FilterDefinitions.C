@@ -959,7 +959,7 @@ void tfilter_PerfData( const vector< PacketPtr >& ipackets,
     vector< perfdata_t > aggr_results;
     vector< int > aggr_ranks;
     perfdata_t init;
-    if( aggr_id == (int)TFILTER_MIN )
+    if( aggr_id == static_cast<uint32_t>(TFILTER_MIN) )
         memset(&init, 0xFF, sizeof(init));
     else
         memset(&init, 0, sizeof(init));
@@ -998,7 +998,7 @@ void tfilter_PerfData( const vector< PacketPtr >& ipackets,
         if( data_len ) {
 
             // concat is easy
-            if( aggr_id == (int)TFILTER_ARRAY_CONCAT ) {
+            if( aggr_id == static_cast<uint32_t>(TFILTER_ARRAY_CONCAT) ) {
                 input_rank_arrays.push_back( make_pair(rank_arr, rank_len) );
                 input_nelems_arrays.push_back( make_pair(nelems_arr, nelems_len) );
                 input_data_arrays.push_back( make_pair(data_arr, data_len) );
@@ -1024,7 +1024,7 @@ void tfilter_PerfData( const vector< PacketPtr >& ipackets,
             if( sz < data_len )
                 aggr_results.insert( aggr_results.end(), data_len - sz, init );            
 
-            if( aggr_id == (int)TFILTER_SUM ) {
+            if( aggr_id == static_cast<uint32_t>(TFILTER_SUM) ) {
 
                 for( unsigned u=0; u < data_len; u++ ) {
                     perfdata_t& ag = aggr_results[u];
@@ -1043,7 +1043,7 @@ void tfilter_PerfData( const vector< PacketPtr >& ipackets,
                     }
                 }
             }
-            else if( aggr_id == (int)TFILTER_MIN ) {
+            else if( aggr_id == static_cast<uint32_t>(TFILTER_MIN) ) {
 
                 for( unsigned u=0; u < data_len; u++ ) {
                     perfdata_t& ag = aggr_results[u];
@@ -1062,7 +1062,7 @@ void tfilter_PerfData( const vector< PacketPtr >& ipackets,
                     }
                 }
             }
-            else if( aggr_id == (int)TFILTER_MAX ) {
+            else if( aggr_id == static_cast<uint32_t>(TFILTER_MAX) ) {
 
                 for( unsigned u=0; u < data_len; u++ ) {
                     perfdata_t& ag = aggr_results[u];
@@ -1081,7 +1081,7 @@ void tfilter_PerfData( const vector< PacketPtr >& ipackets,
                     }
                 }
             }
-            else if( aggr_id == (int)TFILTER_AVG ) {
+            else if( aggr_id == static_cast<uint32_t>(TFILTER_AVG) ) {
 
                 for( unsigned u=0; u < data_len; u++ ) {
                     perfdata_t& ag = aggr_results[u];
@@ -1111,7 +1111,7 @@ void tfilter_PerfData( const vector< PacketPtr >& ipackets,
             }
         }
     }
-    if( data_len && (aggr_id == (int)TFILTER_AVG) ) {
+    if( data_len && (aggr_id == static_cast<uint32_t>(TFILTER_AVG)) ) {
         // divide each sum by number of ranks
         for( unsigned u=0; u < data_len; u++ ) {
             perfdata_t& ag = aggr_results[u];
@@ -1136,7 +1136,7 @@ void tfilter_PerfData( const vector< PacketPtr >& ipackets,
     int* onelems_arr = NULL;
     void* odata_arr = NULL;
     unsigned int orank_len=0, onelems_len=0, odata_len=0;
-    if( aggr_id == (int)TFILTER_ARRAY_CONCAT ) {
+    if( aggr_id == static_cast<uint32_t>(TFILTER_ARRAY_CONCAT) ) {
         orank_len = onelems_len = total_nranks;
         odata_len = total_ndatums;
     }
@@ -1168,7 +1168,7 @@ void tfilter_PerfData( const vector< PacketPtr >& ipackets,
     }
 
     // fill output arrays
-    if( aggr_id == (int)TFILTER_ARRAY_CONCAT ) {
+    if( aggr_id == static_cast<uint32_t>(TFILTER_ARRAY_CONCAT) ) {
         int* curr_rank = orank_arr;
         int* curr_nelems = onelems_arr;
         void* curr_data = odata_arr;

@@ -180,7 +180,7 @@ NetUtils::FindLocalNetworkInterfaces( std::vector< NetUtils::NetworkAddress >& l
     num_ifs = ifc.ifc_len / sizeof(struct ifreq);
 
     struct ifreq ifr;
-    for( unsigned int i=0; i<num_ifs; i++ ){
+    for( int i=0; i<num_ifs; i++ ){
         ifr = ifc.ifc_req[i];
             
         struct in_addr in;

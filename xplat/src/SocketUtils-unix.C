@@ -307,7 +307,7 @@ ssize_t send( XPlat_Socket s, const void *buf, size_t count )
     flags = MSG_NOSIGNAL;
 #endif
 
-    ssize_t bytes_written = 0;
+    size_t bytes_written = 0;
 
     while( bytes_written != count ) {
 
@@ -351,7 +351,7 @@ ssize_t recv( XPlat_Socket s, void *buf, size_t count )
     if( count == 0 )
         return 0;
 
-    ssize_t bytes_recvd = 0;
+    size_t bytes_recvd = 0;
 
     while( bytes_recvd != count ) {
 

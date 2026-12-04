@@ -77,7 +77,7 @@ Process::SplitArgString(std::string argString, std::vector<std::string> & args) 
             args.push_back(tmpArg);
         }
     }
-    if (startpos != -1 && startpos != argString.size()) {
+    if (startpos != -1 && startpos != static_cast<int64_t>(argString.size())) {
         std::string tmpArg = std::string(&argChar[startpos], argString.size() - startpos);
         for (uint64_t p = 0; p < escapeList.size(); p++) {
             // Remvoe the \ literals for the escape charcters. 
