@@ -1,5 +1,5 @@
 /****************************************************************************
- *  Copyright � 2011 The Regents of the University of New Mexico            *
+ *  Copyright 2011 The Regents of the University of New Mexico            *
  *  All Rights Reserved                                                     *
  *  Created by Josh Goehner and Dorian Arnold                               *
  *  Department of Computer Science                                          *
