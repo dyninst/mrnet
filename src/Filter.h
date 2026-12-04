@@ -83,14 +83,6 @@ class FilterInfo {
         : filter_func(ifilter), state_func(istate), filter_fmt(ifmt)
     {
     }
-    FilterInfo( const FilterInfo &finfo )
-        : filter_func(finfo.filter_func), state_func(finfo.state_func), 
-          filter_fmt(finfo.filter_fmt)
-    {
-    }
-    ~FilterInfo(void)
-    {
-    }
  private:
     void(*filter_func)();
     void(*state_func)();
