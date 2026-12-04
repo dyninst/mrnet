@@ -239,6 +239,7 @@ bool_t pdr_bytes(PDR *pdrs, char **cpp, uint64_t *sizep, uint64_t maxsize)
         if (sp == NULL) {
             return FALSE;
         }
+        __attribute__((fallthrough));
     case PDR_ENCODE:
         return pdr_opaque(pdrs, sp, nodesize);
     case PDR_FREE:
@@ -314,6 +315,7 @@ bool_t pdr_string(PDR *pdrs, char **cpp, uint32_t maxsize)
         }
         sp[nodesize_uint-1] = '\0';
         /* fall into ... */
+        __attribute__((fallthrough));
 				
     case PDR_ENCODE:
         mrn_dbg(5, mrn_printf(FLF, stderr, "Calling pdr_opaque ...\n" ));

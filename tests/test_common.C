@@ -270,27 +270,35 @@ bool compare_Vals( void * ival1, void * ival2, MRN::DataType itype )
     case CHAR_T:
         if( *((char_t *)ival1) == *((char_t *)ival2) )
             return true;
+        __attribute__((fallthrough));
     case UCHAR_T:
         if( *((uchar_t *)ival1) == *((uchar_t *)ival2) )
             return true;
+        __attribute__((fallthrough));
     case INT16_T:
         if( *((int16_t *)ival1) == *((int16_t *)ival2) )
             return true;
+        __attribute__((fallthrough));
     case UINT16_T:
         if( *((uint16_t *)ival1) == *((uint16_t *)ival2) )
             return true;
+        __attribute__((fallthrough));
     case INT32_T:
         if( *((int32_t *)ival1) == *((int32_t *)ival2) )
             return true;
+        __attribute__((fallthrough));
     case UINT32_T:
         if( *((uint32_t *)ival1) == *((uint32_t *)ival2) )
             return true;
+        __attribute__((fallthrough));
     case INT64_T:
         if( *((int64_t *)ival1) == *((int64_t *)ival2) )
             return true;
+        __attribute__((fallthrough));
     case UINT64_T:
         if( *((uint64_t *)ival1) == *((uint64_t *)ival2) )
             return true;
+        __attribute__((fallthrough));
     case FLOAT_T:
         return compare_Float( *((float *)ival1), *((float *)ival2), 4 );
     case DOUBLE_T:
