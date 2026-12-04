@@ -63,9 +63,6 @@ const Rank UnknownRank = (Rank)-1;
 
 const char *empty_str = NULL_STRING;
 
-// Added by Taylor:
-const int MIN_DYNAMIC_PORT = 1024;
-
 void init_local(void)
 {
 #if !defined(os_windows)

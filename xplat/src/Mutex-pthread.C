@@ -17,7 +17,6 @@ namespace XPlat
 Mutex::Mutex( void )
 {
     static pthread_mutex_t init_mutex = PTHREAD_MUTEX_INITIALIZER;
-    int ret;
     bool failed = false;
     pthread_mutex_lock( &init_mutex );
 
@@ -46,7 +45,6 @@ Mutex::~Mutex( void )
 
 int Mutex::Lock( void )
 {
-    int ret = -1;
     if( data != NULL ) {
         return data->Lock();
     }
@@ -56,7 +54,6 @@ int Mutex::Lock( void )
 
 int Mutex::Unlock( void )
 {
-    int ret = -1;
     if( data != NULL ) {
         return data->Unlock();
     }

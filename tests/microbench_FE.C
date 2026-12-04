@@ -19,7 +19,6 @@
 #endif
 
 using namespace MRN;
-const unsigned int kMaxRecvTries = 1000000;
 
 
 Network * BuildNetwork( std::string cfgfile, std::string backend_exe );
