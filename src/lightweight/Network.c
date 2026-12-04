@@ -3,6 +3,7 @@
  *                  Detailed MRNet usage rights in "LICENSE" file.          *
  ****************************************************************************/
 
+#define _GNU_SOURCE
 #include "utils_lightweight.h"
 #include "BackEndNode.h"
 #include "ChildNode.h"

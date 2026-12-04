@@ -3,6 +3,7 @@
  *                  Detailed MRNet usage rights in "LICENSE" file.          *
  ****************************************************************************/
 
+#define _GNU_SOURCE
 #include <set>
 #include <assert.h>
 #include <stdlib.h>

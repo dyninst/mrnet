@@ -7,6 +7,7 @@
 # define _REENTRANT // needed to get strtok_r
 #endif
 
+#define _GNU_SOURCE
 #include "xplat_lightweight/NetUtils.h"
 #include "xplat_lightweight/Types.h"
 

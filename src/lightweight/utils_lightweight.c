@@ -4,6 +4,7 @@
  ****************************************************************************/
 
 
+#define _GNU_SOURCE
 #include "utils_lightweight.h"
 #include "mrnet_lightweight/Network.h"
 #include "xplat_lightweight/Error.h"
