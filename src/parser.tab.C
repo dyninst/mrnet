@@ -97,7 +97,7 @@
 #line 1 "/ccs/home/welton/mrnet/src/parser.y"
 
 /****************************************************************************
- *  Copyright 2003-2015 Dorian C. Arnold, Philip C. Roth, Barton P. Miller  *
+ *  Copyright 2003-2026 Dorian C. Arnold, Philip C. Roth, Barton P. Miller  *
  *                 Detailed MRNet usage rights in "LICENSE" file.           *
  ****************************************************************************/
 

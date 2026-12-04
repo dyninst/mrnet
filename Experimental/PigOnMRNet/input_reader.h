@@ -1,4 +1,4 @@
-// Copyright Paradyn, 2008: contact jolly@cs.wisc.edu for details
+// Copyright Paradyn, 2026: contact jolly@cs.wisc.edu for details
 
 #if !defined( input_reader_h )
 #define input_reader_h 1

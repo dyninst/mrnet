@@ -1,5 +1,5 @@
 /**************************************************************************
- * Copyright 2003-2015   Michael J. Brim, Barton P. Miller                *
+ * Copyright 2003-2026   Michael J. Brim, Barton P. Miller                *
  *                Detailed MRNet usage rights in "LICENSE" file.          *
  **************************************************************************/
 
