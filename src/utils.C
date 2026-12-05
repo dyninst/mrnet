@@ -14,6 +14,8 @@
 #include "xplat/Process.h"
 #include <boost/shared_ptr.hpp>
 
+#include <math.h>
+
 using namespace XPlat;
 
 static boost::shared_ptr<XPlat::Mutex> mrn_printf_mutex(new XPlat::Mutex());
@@ -309,7 +311,7 @@ struct timeval dbl2tv(double d)
   struct timeval tv;
 
   tv.tv_sec = (long) d;
-  tv.tv_usec = (long) ((d - (long) d) * 1000000.0);
+  tv.tv_usec = (long) ((d - floor(d)) * 1000000.0);
   
   return tv;
 }
