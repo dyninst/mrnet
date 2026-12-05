@@ -792,7 +792,7 @@ void tfilter_ArrayConcat( const vector< PacketPtr >& ipackets,
         }
         else {
             char** iarray = (char**) iarrays[i];
-            char** oarray = (char**)( result_array + pos );
+            char** oarray = reinterpret_cast<char**>( result_array + pos );
             for( j = 0; j < iarray_lens[i]; j++ )
                 oarray[j] = strdup( iarray[j] );
         }
