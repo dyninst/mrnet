@@ -387,6 +387,10 @@ DEPS	= $(addprefix $(DEPDIR)/, $(patsubst %.C,%.d,$(patsubst %.c,%.d,$(notdir $(
 $(OBJDIR)/scanner.o: override CXXFLAGS := $(CXXFLAGS) -w
 $(OBJDIR)/parser.tab.o: override CXXFLAGS := $(CXXFLAGS) -w
 
+# Nearly all the conversion functions contain unsafe casts
+$(OBJDIR)/pdr_mem.o: override CFLAGS := $(CFLAGS) -Wno-cast-align
+$(OBJDIR)/pdr_mem.o: override CXXFLAGS := $(CXXFLAGS) -Wno-cast-align
+
 all: $(TARGETS)
 	$(INSTALL_LIB_LINKS) $(LIBDIR) libmrnet $(VERSION_MAJOR) $(VERSION_MINOR) $(VERSION_REV)
 
