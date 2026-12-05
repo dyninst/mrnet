@@ -118,8 +118,17 @@ endif
 CRAYTYPE = @CRAY_STARTUP_TYPE@
 COMPILER_TYPE = @COMPILER_TYPE@
 
-ifeq ($(COMPILER_TYPE), gnu)
+gnuish = no
 
+ifeq ($(COMPILER_TYPE), gnu)
+  gnuish = yes
+endif
+
+ifeq ($(COMPILER_TYPE), clang)
+  gnuish = yes
+endif
+
+ifeq ($(gnuish), yes)
     ifndef SILENCE_WARNINGS
     BASEWARN = \
       -Wall -W \
