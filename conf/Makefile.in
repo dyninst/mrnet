@@ -140,7 +140,8 @@ ifeq ($(gnuish), yes)
       -Wcast-qual \
       -Wcast-align \
       -Wwrite-strings \
-      -Wsign-compare 
+      -Wsign-compare \
+      -Wextra
 
 
     WARNFLAGS = \
