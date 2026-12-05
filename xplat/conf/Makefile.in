@@ -93,10 +93,12 @@ INSTALL_HEADERS = $(addprefix $(install_INCDIR)/, $(notdir $(XPLAT_HEADERS)))
 XPLAT_OBJS = $(addprefix $(OBJDIR)/, $(patsubst %.C,%.o,$(patsubst %.c,%.o,$(notdir $(XPLAT_SRCS)))))
 XPLAT_DEPS = $(addprefix $(DEPDIR)/, $(patsubst %.C,%.d,$(patsubst %.c,%.d,$(notdir $(XPLAT_SRCS)))))
 
-all: $(TARGETS)
+all: $(TARGETS) install-xplt-lib-links
+
+install-xplt-lib-links:
 	$(INSTALL_LIB_LINKS) $(LIBDIR) libxplat $(VERSION_MAJOR) $(VERSION_MINOR) $(VERSION_REV)
 
-sharedobj: $(TARGET_SO)
+sharedobj: $(TARGET_SO) install-xplt-lib-links
 
 $(TARGET): $(XPLAT_OBJS)
 	@echo Archiving `basename $@` ...
