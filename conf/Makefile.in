@@ -153,6 +153,11 @@ ifeq ($(gnuish), yes)
       WARNFLAGS += -Wno-non-template-friend
     endif
 
+    ifeq ($(COMPILER_TYPE), clang)
+      # clang turns on Wsign-conversion and Wstring-conversion with Wconversion
+      WARNFLAGS += -Wno-sign-conversion -Wno-string-conversion
+    endif
+
     WARNFLAGS_LTWT = \
       $(BASEWARN) \
       -Wno-conversion	
