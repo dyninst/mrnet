@@ -146,8 +146,12 @@ ifeq ($(gnuish), yes)
 
     WARNFLAGS = \
        $(BASEWARN) \
-      -Woverloaded-virtual \
-      -Wno-non-template-friend
+      -Woverloaded-virtual
+
+    ifeq ($(COMPILER_TYPE), gnu)
+      # clang doesn't support this flag
+      WARNFLAGS += -Wno-non-template-friend
+    endif
 
     WARNFLAGS_LTWT = \
       $(BASEWARN) \
