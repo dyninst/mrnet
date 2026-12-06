@@ -5,6 +5,7 @@
 
 #include <iostream>
 #include <assert.h>
+#include <stdlib.h>
 #ifndef os_windows
 #include <unistd.h>
 #else
@@ -48,7 +49,7 @@ int main( int argc, char* argv[] )
         int rret = net->recv( &tag, pkt, &stream );
         if( rret == -1 ) {
             std::cerr << "BE: Network::recv() failed" << std::endl;
-            break;
+            return EXIT_FAILURE;
         }
 
         if( tag == MB_ROUNDTRIP_LATENCY ) {
@@ -60,7 +61,7 @@ int main( int argc, char* argv[] )
             if( (stream->send( tag, "%d", ival ) == -1) ||
                 (stream->flush() == -1) ) {
                 std::cerr << "BE: roundtrip exp reduction failed" << std::endl;
-                break;
+                return EXIT_FAILURE;
             }
         }
         else {
@@ -70,6 +71,7 @@ int main( int argc, char* argv[] )
                 std::cerr << "BE: unexpected tag " << tag 
                         << " seen to end roundtrip experiments"
                         << std::endl;
+                return EXIT_FAILURE;
             }
         }
     }
@@ -93,7 +95,7 @@ int main( int argc, char* argv[] )
                 (stream->flush() == -1) ) {
                 std::cerr << "BE: reduction throughput exp reduction failed" 
                           << std::endl;
-                break;
+                return EXIT_FAILURE;
             }
         }
     }
@@ -104,14 +106,16 @@ int main( int argc, char* argv[] )
     int rret = net->recv( &tag, pkt, &stream );
     if( rret == -1 ) {
         std::cerr << "BE: failed to receive go-away tag" << std::endl;
+        return EXIT_FAILURE;
     }
     else if( tag != MB_EXIT ) {
         std::cerr << "BE: received tag " << tag << " instead of go-away tag" << std::endl;
+        return EXIT_FAILURE;
     }
 
     // wait for FE to delete network, which will shut us down
     net->waitfor_ShutDown();
     delete net;
 
-    return 0;
+    return EXIT_SUCCESS;
 }

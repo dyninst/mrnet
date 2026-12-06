@@ -22,11 +22,11 @@ int main(int argc, char **argv)
 {
     if( argc != 4 ) {
         fprintf(stderr, "Usage: %s <topology file> <num streams> <backend_exe>\n", argv[0]);
-        exit(-1);
+        return EXIT_FAILURE;
     }
     if (atoi(argv[2]) < 1) {
         fprintf(stderr, "Argument 2, num streams, must be positive. Given %d\n", atoi(argv[2]));
-        exit(-1);
+        return EXIT_FAILURE;
     }
 
     fprintf(stdout, "MRNet C++ Interface *Multiple Streams* Test Suite\n"
@@ -61,11 +61,11 @@ int main(int argc, char **argv)
     stream_iter = streams.begin();    
     if ((*stream_iter)->send(PROT_EXIT, "") == -1) {
         test->print("stream::send(exit) failure\n");
-        return -1;
+        return EXIT_FAILURE;
     }
     if ((*stream_iter)->flush() == -1) {
         test->print("stream::flush() failure\n");
-        return -1;
+        return EXIT_FAILURE;
     }
     
     delete net;
@@ -73,7 +73,7 @@ int main(int argc, char **argv)
     test->end_Test();
     delete test;
 
-    return 0;
+    return EXIT_SUCCESS;
 }
 
 /* 

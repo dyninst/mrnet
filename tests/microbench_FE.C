@@ -42,7 +42,7 @@ main( int argc, char* argv[] )
                 << "<roundtrip_iters> <thru_iters>"
                 << " <topology file> <backend exe>"
                 << std::endl;
-        return -1;
+        return EXIT_FAILURE;
     }
     
     unsigned long nRoundtripIters  = strtoul( argv[1], NULL, 10 );
@@ -53,7 +53,7 @@ main( int argc, char* argv[] )
     // instantiate the network
     Network * net = BuildNetwork( topology_file, backend_exe );
     if( net == NULL )
-        return -1;
+      return EXIT_FAILURE;
 
     // get a broadcast communicator
     Communicator * bcComm = net->get_BroadcastCommunicator();
@@ -77,6 +77,7 @@ main( int argc, char* argv[] )
             if( (stream->send( MB_EXIT, "%d", 0 ) == -1) ||
                 (stream->flush() == -1) ) {
                 std::cerr << "FE: failed to broadcast termination message" << std::endl;
+                return EXIT_FAILURE;
             }
             delete stream;
         }
@@ -147,7 +148,7 @@ DoRoundtripLatencyExp( Stream* stream,
         }
         if( (sret == -1) || (fret == -1) ) {
             std::cerr << "broadcast failed" << std::endl;
-            return -1;
+            return EXIT_FAILURE;
         }
 
         // receive reduced value
@@ -156,17 +157,18 @@ DoRoundtripLatencyExp( Stream* stream,
         int rret = stream->recv( &tag, buf );
         if( rret == -1 ) {
             std::cerr << "FE: roundtrip latency recv() failed - stream error\n";
-            return -1;
+            return EXIT_FAILURE;
         }
         else if( rret == 0 ) {
             std::cerr << "FE: roundtrip latency recv() failed - stream closed\n";
-            return -1;
+            return EXIT_FAILURE;
         }
 
         // check tag and value
         if( tag != MB_ROUNDTRIP_LATENCY ) {
             std::cerr << "FE: roundtrip latency recv() found unexpected tag=" 
                       << tag << std::endl;
+            return EXIT_FAILURE;
         }
         else {
             int ival = 0;
@@ -174,6 +176,7 @@ DoRoundtripLatencyExp( Stream* stream,
             if( ival != (int)nBackends ) {
                 std::cerr << "FE: unexpected reduction value " << ival 
                           << " seen, expected " << nBackends << std::endl;
+                return EXIT_FAILURE;
             }
         }
     }
@@ -206,7 +209,7 @@ DoReductionThroughputExp( Stream* stream,
     if( (stream->send( MB_RED_THROUGHPUT, "%d %d", nIters, 1 ) == -1) ||
         (stream->flush() == -1) ) {
         std::cerr << "FE: failed to start throughput experiment" << std::endl;
-        return -1;
+        return EXIT_FAILURE;
     }
 
     // do the experiment
@@ -219,17 +222,18 @@ DoReductionThroughputExp( Stream* stream,
         int rret = stream->recv( &tag, buf );
         if( rret == -1 ) {
             std::cerr << "FE: reduction throughput recv() failed - stream error\n"; 
-            return -1;
+            return EXIT_FAILURE;
         }
         else if( rret == 0 ) {
             std::cerr << "FE: reduction throughput recv() failed - stream closed\n";
-            return -1;
+            return EXIT_FAILURE;
         }
 
         // check tag and value
         if( tag != MB_RED_THROUGHPUT ) {
             std::cerr << "FE: reduction throughput recv() found unexpected tag=" 
                       << tag << std::endl;
+            return EXIT_FAILURE;
         }
         else {
             int ival = 0;
@@ -237,6 +241,7 @@ DoReductionThroughputExp( Stream* stream,
             if( ival != (int)nBackends ) {
                 std::cerr << "FE: unexpected reduction value " << ival 
                           << " received, expected " << nBackends << std::endl;
+                return EXIT_FAILURE;
             }
         }
     }

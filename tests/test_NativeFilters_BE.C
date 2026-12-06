@@ -21,10 +21,8 @@ int main(int argc, char **argv)
     do {
         if( net->recv(&tag, buf, &stream) != 1 ){
             fprintf(stderr, "stream::recv() failure\n");
-            break;
+            return EXIT_FAILURE;
         }
-
-        bool success=true;
 
         DataType typ;
         buf->unpack( "%d", &typ );
@@ -36,80 +34,79 @@ int main(int argc, char **argv)
                 fprintf( stdout, "Processing CHAR_SUM ...\n");
                 if( stream->send(tag, "%c", CHARVAL) == -1 ){
                     fprintf(stderr, "stream::send(%%c) failure\n");
-                    success=false;
+                    return EXIT_FAILURE;
                 }
                 break;
             case UCHAR_T:
                 fprintf( stdout, "Processing UCHAR_SUM ...\n");
                 if( stream->send(tag, "%uc", UCHARVAL) == -1 ){
                     fprintf(stderr, "stream::send(%%uc) failure\n");
-                    success=false;
+                    return EXIT_FAILURE;
                 }
                 break;
             case INT16_T:
                 fprintf( stdout, "Processing INT16_SUM ...\n");
                 if( stream->send(tag, "%hd", INT16VAL) == -1 ){
                     fprintf(stderr, "stream::send(%%hd) failure\n");
-                    success=false;
+                    return EXIT_FAILURE;
                 }
                 break;
             case UINT16_T:
                 fprintf( stdout, "Processing UINT16_SUM ...\n");
                 if( stream->send(tag, "%uhd", UINT16VAL) == -1 ){
                     fprintf(stderr, "stream::send(%%uhd) failure\n");
-                    success=false;
+                    return EXIT_FAILURE;
                 }
                 break;
             case INT32_T:
                 fprintf( stdout, "Processing INT32_SUM ...\n");
                 if( stream->send(tag, "%d", INT32VAL) == -1 ){
                     fprintf(stderr, "stream::send(%%d) failure\n");
-                    success=false;
+                    return EXIT_FAILURE;
                 }
                 break;
             case UINT32_T:
                 fprintf( stdout, "Processing UINT32_SUM ...\n");
                 if( stream->send(tag, "%ud", UINT32VAL) == -1 ){
                     fprintf(stderr, "stream::send(%%ud) failure\n");
-                    success=false;
+                    return EXIT_FAILURE;
                 }
                 break;
             case INT64_T:
                 fprintf( stdout, "Processing INT64_SUM ...\n");
                 if( stream->send(tag, "%ld", INT64VAL) == -1 ){
                     fprintf(stderr, "stream::send(%%ld) failure\n");
-                    success=false;
+                    return EXIT_FAILURE;
                 }
                 break;
             case UINT64_T:
                 fprintf( stdout, "Processing UINT64_SUM ...\n");
                 if( stream->send(tag, "%uld", UINT64VAL) == -1 ){
                     fprintf(stderr, "stream::send(%%uld) failure\n");
-                    success=false;
+                    return EXIT_FAILURE;
                 }
                 break;
             case FLOAT_T:
                 fprintf( stdout, "Processing FLOAT_SUM ...\n");
                 if( stream->send(tag, "%f", FLOATVAL) == -1 ){
                     fprintf(stderr, "stream::send(%%f) failure\n");
-                    success=false;
+                    return EXIT_FAILURE;
                 }
                 break;
             case DOUBLE_T:
                 fprintf( stdout, "Processing DOUBLE_SUM ...\n");
                 if( stream->send(tag, "%lf", DOUBLEVAL) == -1 ){
                     fprintf(stderr, "stream::send(%%lf) failure\n");
-                    success=false;
+                    return EXIT_FAILURE;
                 }
                 break;
             default:
                 break;
             }
-            if( success ){
-                if( stream->flush( ) == -1 ){
-                    fprintf(stderr, "stream::flush() failure\n");
-                }
-            }
+              if( stream->flush( ) == -1 ){
+                  fprintf(stderr, "stream::flush() failure\n");
+                  return EXIT_FAILURE;
+              }
             break;
         case PROT_EXIT:
             fprintf( stdout, "Processing PROT_EXIT ...\n");
@@ -128,5 +125,5 @@ int main(int argc, char **argv)
     if( net != NULL )
         delete net;
 
-    return 0;
+    return EXIT_SUCCESS;
 }

@@ -33,7 +33,7 @@ int main( int argc, char* argv[] )
         rret = Network_recv(net,  &tag, pkt, &stream);
         if( rret == -1 ) {
             fprintf(stderr, "BE: Network_recv() failed\n");
-            return -1;
+            return EXIT_FAILURE;
         }
 
         if( tag == SC_GROUP ) {
@@ -46,6 +46,7 @@ int main( int argc, char* argv[] )
             if( (Stream_send(be_stream,  tag, "%ud", val ) == -1) ||
                 (Stream_flush(be_stream) == -1) ) {
                 fprintf(stderr, "BE: val send single failed\n");
+                return EXIT_FAILURE;
             }
             fflush(stdout);
             val = 1;
@@ -53,6 +54,7 @@ int main( int argc, char* argv[] )
         else {
             done = 1;
             fprintf(stderr, "BE: unexpected tag %d\n", tag);
+            return EXIT_FAILURE;
         }
 
         if( grp_stream && (val != 0) )
@@ -64,6 +66,7 @@ int main( int argc, char* argv[] )
     if( (Stream_send(grp_stream,  SC_GROUP, "%ud", val ) == -1) ||
         (Stream_flush(grp_stream) == -1) ) {
         fprintf(stderr, "BE: val send group failed\n");
+        return EXIT_FAILURE;
     }
 
     // cleanup
@@ -72,6 +75,7 @@ int main( int argc, char* argv[] )
     rret = Network_recv(net,  &tag, pkt, &stream);
     if( (rret != -1) && (tag != SC_EXIT) ) {
         fprintf(stderr, "BE: received unexpected go-away tag %d\n", tag);
+        return EXIT_FAILURE;
     }
 
     if( pkt != NULL )
@@ -83,5 +87,5 @@ int main( int argc, char* argv[] )
     if( net != NULL )
         delete_Network_t(net);
 
-    return 0;
+    return EXIT_SUCCESS;
 }
