@@ -124,11 +124,10 @@ $(INSTALL_HEADERS): $(install_INCDIR)/%: $(xplat_INCDIR)/%
 	@echo Installing XPlat header $(<F)
 	$(INSTALL_DATA) $< $(@D)
 
-install: $(TARGETS) install-prep $(INSTALL_HEADERS)
+install: all install-prep $(INSTALL_HEADERS)
 	$(INSTALL_DATA) $(PLATDIR)/xplat_config.h $(install_LIBINCDIR)/
 	@echo Installing XPlat libraries
 	$(INSTALL) $(TARGETS) $(ILIBDIR)/
-	$(INSTALL_LIB_LINKS) $(ILIBDIR) libxplat $(VERSION_MAJOR) $(VERSION_MINOR) $(VERSION_REV)
 
 clean:
 	for file in $(XPLAT_DEPS) $(XPLAT_OBJS) ; do \
