@@ -45,7 +45,7 @@ int main(int argc, char **argv)
                 break;
             }
 
-            num_blocks = s.st_size / blocksz;
+            num_blocks = static_cast<int>(s.st_size) / blocksz;
             if( s.st_size % blocksz ) num_blocks++;
             stream->send(tag, "%d", num_blocks);
             stream->flush();
