@@ -98,26 +98,6 @@ PTS_API void IntegerPercentiles( std::vector< PacketPtr >& packets_in,
     packets_out.push_back( new_packet );
 }
 
-PTS_API PacketPtr IntegerPercentiles_get_state( void ** ifilter_state, int istream_id )
-{
-    PacketPtr packet;
-    struct IP_state* state = (struct IP_state*)*ifilter_state;
-
-    if( state == NULL ) {
-        fprintf( stderr, "No filter state!\n" );
-        packet = Packet::NullPacket;
-    }
-    else{
-
-        packet = PacketPtr( new Packet( istream_id, PROT_WAVE,
-                                        "%uld %ud %ud",
-                                        state->percentiles.to_ulong(),
-                                        state->max,
-                                        state->min ) );
-    }
-    return packet;
-}
-
 PTS_API const char * BitsetOr_format_string = "%uld";
 PTS_API void BitsetOr( std::vector< PacketPtr >& packets_in,
                std::vector< PacketPtr >& packets_out,
