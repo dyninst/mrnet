@@ -29,7 +29,7 @@ int main( int argc, char* argv[] )
         int rret = net->recv( &tag, pkt, &stream );
         if( rret == -1 ) {
             cerr << "BE: Network::recv() failed" << endl;
-            break;
+            return EXIT_FAILURE;
         }
 
         if( tag == SC_GROUP ) {
@@ -42,12 +42,13 @@ int main( int argc, char* argv[] )
             if( (be_stream->send(tag, "%ud", val) == -1) ||
                 (be_stream->flush() == -1) ) {
                 cerr << "BE: val send single failed" << endl;
+                return EXIT_FAILURE;
             }
             val = 1;
         }
         else {
             cerr << "BE: unexpected tag " << tag << endl;
-            done = true;
+            return EXIT_FAILURE;
         }
         
         if( grp_stream && (val != 0) )
@@ -59,6 +60,7 @@ int main( int argc, char* argv[] )
     if( (grp_stream->send(SC_GROUP, "%ud", val) == -1) ||
         (grp_stream->flush() == -1) ) {
         cerr << "BE: val send group failed" << endl;
+        return EXIT_FAILURE;
     }
 
     // cleanup
@@ -67,14 +69,16 @@ int main( int argc, char* argv[] )
     int rret = net->recv( &tag, pkt, &stream );
     if( rret == -1) {
         cerr << "BE: failed to receive go-away tag" << endl;
+        return EXIT_FAILURE;
     }
     else if( tag != SC_EXIT ) {
         cerr << "BE: received unexpected go-away tag " << tag << endl;
+        return EXIT_FAILURE;
     }
 
     // wait for FE to delete network, which will shut us down
     net->waitfor_ShutDown();
     delete net;
 
-    return 0;
+    return EXIT_SUCCESS;
 }

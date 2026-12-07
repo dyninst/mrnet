@@ -54,7 +54,7 @@ int main( int argc, char* argv[] )
         rret = Network_recv(net,  &tag, pkt, &stream);
         if( rret == -1 ) {
             fprintf(stderr, "BE: Network_recv() failed\n");
-            return -1;
+            return EXIT_FAILURE;
         }
 
         if( tag == MB_ROUNDTRIP_LATENCY ) {
@@ -66,7 +66,7 @@ int main( int argc, char* argv[] )
             if( (Stream_send(stream,  tag, "%d", ival ) == -1) ||
                 (Stream_flush(stream) == -1) ) {
                 fprintf(stderr, "BE: roundtrip exp reduction failed\n");
-                return -1;
+                return EXIT_FAILURE;
             }
         }
         else {
@@ -74,6 +74,7 @@ int main( int argc, char* argv[] )
             done = true;
             if( tag != MB_RED_THROUGHPUT ) {
                 fprintf(stderr, "BE: unexpected tag %d seen to end roundtrip experiments\n", tag);
+                return EXIT_FAILURE;
             }
         }
     }
@@ -96,7 +97,7 @@ int main( int argc, char* argv[] )
         if( (Stream_send(stream,  MB_RED_THROUGHPUT, "%d", ival ) == -1 ) ||
             (Stream_flush(stream) == -1) ) {
             fprintf(stderr, "BE: reduction throughput exp reduction failed\n");
-            return -1;
+            return EXIT_FAILURE;
         }
     }
     // cleanup
@@ -105,9 +106,11 @@ int main( int argc, char* argv[] )
     rret = Network_recv(net,  &tag, pkt, &stream);
     if( (rret != -1) && (tag != MB_EXIT) ) {
         fprintf(stderr, "BE: received unexpected go-away tag %d\n", tag);
+        return EXIT_FAILURE;
     }
     if( tag != MB_EXIT ) {
         fprintf(stderr, "BE: received unexpected go-away tag %d\n", tag);
+        return EXIT_FAILURE;
     }
 
     if( pkt != NULL )
@@ -118,5 +121,5 @@ int main( int argc, char* argv[] )
     if( net != NULL )
         delete_Network_t(net);
 
-    return 0;
+    return EXIT_SUCCESS;
 }

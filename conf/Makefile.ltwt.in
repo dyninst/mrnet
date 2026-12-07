@@ -81,6 +81,9 @@ LTWT_OBJS = $(addprefix $(OBJDIR)/, $(patsubst %.c,%.o,$(notdir $(LTWT_SRCS))))
 LOWFAT_OBJS = $(addprefix $(OBJDIR)/, $(patsubst %.c,%_r.o,$(notdir $(LTWT_SRCS))))
 LTWT_DEPS = $(addprefix $(DEPDIR)/, $(patsubst %.c,%.d,$(notdir $(LTWT_SRCS))))
 
+# Nearly all the conversion functions contain unsafe casts
+$(OBJDIR)/pdr_mem.o: override CCFLAGS := $(CCFLAGS) -Wno-cast-align
+
 all: $(TARGETS)
 	$(INSTALL_LIB_LINKS) $(LIBDIR) libmrnet_lightweight $(VERSION_MAJOR) $(VERSION_MINOR) $(VERSION_REV)
 	if [ $(WANT_THREADSAFE_LTWT) = "yes" ] ; then \
@@ -99,7 +102,7 @@ $(TARGET_LOWFAT): $(LOWFAT_OBJS)
 	$(AR) $(ARFLAGS) $@ $^
 	$(RANLIB) $@
 
-$(TARGET_SO): $(LTWT_OBJS)
+$(TARGET_SO): $(LTWT_OBJS) $(LIBXPLAT_LIGHTWEIGHT_SO)
 	@echo Building `basename $@` ...
 	$(CC) -Wl,-soname,$(TARGET_SONAME) $(SOFLAGS) -o $@ $^ $(TARGET_SO_DEPLIBS)
 

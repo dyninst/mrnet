@@ -14,6 +14,8 @@
 #include "xplat/Process.h"
 #include <boost/shared_ptr.hpp>
 
+#include <math.h>
+
 using namespace XPlat;
 
 static boost::shared_ptr<XPlat::Mutex> mrn_printf_mutex(new XPlat::Mutex());
@@ -187,7 +189,7 @@ void mrn_printf_setup( int rank, node_type_t type )
         char node_type[3];
         char host[256];
         char logdir[256];
-        char logfile[512];
+        char logfile[sizeof(node_type) + sizeof(host) + sizeof(logdir) + 64];
         logfile[0] = '\0';
 
         switch( type ) {
@@ -242,14 +244,12 @@ int mrn_printf( const char *file, int line, const char * func,
     mrn_printf_mutex->Lock();
 
     // get thread info
-    XPlat::Thread::Id tid = 0;
     const char* thread_name = NULL;
     Rank rank = UnknownRank;
     node_type_t node_type = UNKNOWN_NODE;
     //Network* net = NULL;
     
     if(XPlat_TLSKey != NULL) {
-        tid = XPlat_TLSKey->GetTid();
         thread_name = XPlat_TLSKey->GetName();
         tsd_t *tsd = (tsd_t*) XPlat_TLSKey->GetUserData();
         if( tsd != NULL ) {
@@ -311,7 +311,7 @@ struct timeval dbl2tv(double d)
   struct timeval tv;
 
   tv.tv_sec = (long) d;
-  tv.tv_usec = (long) ((d - (long) d) * 1000000.0);
+  tv.tv_usec = (long) ((d - floor(d)) * 1000000.0);
   
   return tv;
 }

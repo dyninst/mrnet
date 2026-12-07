@@ -4,6 +4,7 @@
  ****************************************************************************/
 
 
+#define _GNU_SOURCE
 #include "utils_lightweight.h"
 #include "mrnet_lightweight/Network.h"
 #include "xplat_lightweight/Error.h"
@@ -68,7 +69,7 @@ int mrn_printf( const char *file, int line, const char * func,
     Rank rank = getrank();
     char host[XPLAT_MAX_HOSTNAME_LEN];
     char logdir[256];
-    char logfile[512];
+    char logfile[sizeof(host) + sizeof(logdir) + 64];
     
     const char* varval = MRN_DEBUG_LOG_DIRECTORY;
 

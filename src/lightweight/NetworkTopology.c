@@ -3,6 +3,7 @@
  *                  Detailed MRNet usage rights in "LICENSE" file.          *
  ****************************************************************************/
 
+#define _GNU_SOURCE
 #include <math.h>
 #include <time.h>
 
@@ -610,15 +611,15 @@ void NetworkTopology_print(NetworkTopology_t* net_top, FILE * f)
 {
     char* cur_parent_str;
     char* cur_child_str;
-    char rank_str[128];
     size_t node_iter, set_iter;
     Node_t* cur_node;
 
     NetworkTopology_lock(net_top);
     
-    cur_parent_str = (char*)malloc(sizeof(char)*256);
+    const size_t buf_size = 256;
+    cur_parent_str = (char*)malloc(sizeof(char) * buf_size);
     assert(cur_parent_str);
-    cur_child_str = (char*)malloc(sizeof(char)*256);
+    cur_child_str = (char*)malloc(sizeof(char) * buf_size);
     assert(cur_child_str);
 
     mrn_dbg(5, mrn_printf(0,0,0, f, "\n***NetworkTopology***\n"));
@@ -628,18 +629,16 @@ void NetworkTopology_print(NetworkTopology_t* net_top, FILE * f)
 
         // Only print on lhs if root or have children
         if (cur_node == net_top->root || cur_node->children->size) {
-            sprintf(rank_str, "%u", cur_node->rank);
-            strncpy(cur_parent_str, cur_node->hostname, strlen(cur_node->hostname)+1);
-            strcat(cur_parent_str, ":");
-            strcat(cur_parent_str, rank_str); 
+            const size_t parent_cur_len = strlen(cur_node->hostname) + 2U + 10UL;
+            const size_t parent_max_len = (parent_cur_len < buf_size) ? parent_cur_len : buf_size;
+            snprintf(cur_parent_str, parent_max_len, "%s:%u", cur_node->hostname, cur_node->rank);
             mrn_dbg(5, mrn_printf(0,0,0, f, "%s =>\n", cur_parent_str));
             
             for (set_iter = 0; set_iter < cur_node->children->size; set_iter++){
                 Node_t* cur_child = (Node_t*)(cur_node->children->vec[set_iter]);
-                sprintf(rank_str, "%u", cur_child->rank);
-                strncpy(cur_child_str, cur_child->hostname, strlen(cur_child->hostname)+1);
-                strcat(cur_child_str, ":");
-                strcat(cur_child_str, rank_str); 
+                const size_t child_cur_len = strlen(cur_child->hostname) + 2U + 10U;
+                const size_t child_max_len = (child_cur_len < buf_size) ? child_cur_len : buf_size;
+                snprintf(cur_child_str, child_max_len, "%s:%u", cur_child->hostname, cur_child->rank);
                 mrn_dbg(5, mrn_printf(0,0,0, f, "\t%s\n", cur_child_str));
             }// end iteration over children
             mrn_dbg(5, mrn_printf(0,0,0, f, "\n"));

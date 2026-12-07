@@ -3,6 +3,7 @@
  *                  Detailed MRNet usage rights in "LICENSE" file.          *
  ****************************************************************************/
 
+#define _GNU_SOURCE
 #include "xplat_lightweight/NetUtils.h"
 #include "xplat_lightweight/Types.h"
 

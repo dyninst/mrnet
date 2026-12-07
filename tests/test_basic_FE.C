@@ -39,7 +39,7 @@ int main(int argc, char **argv)
 
     if( argc != 3 ) {
         fprintf(stderr, "Usage: %s <topology file> <backend_exe>\n", argv[0]);
-        return -1;
+        return EXIT_FAILURE;
     }
 
     fprintf(stdout, "\n"
@@ -56,7 +56,7 @@ int main(int argc, char **argv)
     const char * dummy_argv=NULL;
     Network * net = Network::CreateNetworkFE( argv[1], argv[2], &dummy_argv );
     if( net->has_Error() )
-        return -1;
+      return EXIT_FAILURE;
 
     Communicator * comm_BC = net->get_BroadcastCommunicator( );
     stream_BC = net->new_Stream( comm_BC, TFILTER_NULL, SFILTER_DONTWAIT );
@@ -128,12 +128,12 @@ int main(int argc, char **argv)
 
     if( stream_BC->send( PROT_EXIT, "" ) == -1 ) {
         test->print("stream::send(exit) failure\n");
-        return -1;
+        return EXIT_FAILURE;
     }
 
     if( stream_BC->flush() == -1 ) {
         test->print("stream::flush() failure\n");
-        return -1;
+        return EXIT_FAILURE;
     }
 
     delete net;
@@ -141,7 +141,7 @@ int main(int argc, char **argv)
     test->end_Test();
     delete test;
 
-    return 0;
+    return EXIT_SUCCESS;
 }
 
 /* 

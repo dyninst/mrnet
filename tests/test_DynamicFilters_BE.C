@@ -26,6 +26,7 @@ int main(int argc, char **argv)
     do{
         if ( net->recv(&tag, buf, &stream) != 1){
             fprintf(stderr, "stream::recv() failure\n");
+            return EXIT_FAILURE;
         }
 
         switch(tag){
@@ -33,6 +34,7 @@ int main(int argc, char **argv)
             fprintf( stdout, "BE: Processing PROT_COUNT ...\n");
             if( stream->send(tag, "%d", 1) == -1 ){
                 fprintf(stderr, "stream::send(%%d) failure\n");
+                return EXIT_FAILURE;
             }
             break;
         case PROT_COUNTODDSANDEVENS:
@@ -46,6 +48,7 @@ int main(int argc, char **argv)
             }
             if( stream->send(tag, "%d %d", odd, even) == -1 ){
                 fprintf(stderr, "stream::send(%%d) failure\n");
+                return EXIT_FAILURE;
             }
             break;
         case PROT_EXIT:
@@ -58,6 +61,7 @@ int main(int argc, char **argv)
         if( tag != PROT_EXIT ) {
             if( stream->flush( ) == -1 ){
                 fprintf(stderr, "stream::flush() failure\n");
+                return EXIT_FAILURE;
             }
         }
     } while ( tag != PROT_EXIT );
@@ -70,5 +74,5 @@ int main(int argc, char **argv)
     if( net != NULL )
         delete net;
 
-    return 0;
+    return EXIT_SUCCESS;
 }

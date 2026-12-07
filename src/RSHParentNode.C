@@ -69,7 +69,8 @@ RSHParentNode::proc_LaunchSubTree( PacketPtr ipacket )
 
     commnode_path = (*ipacket)[0]->get_string(); 
     backend_exe = (*ipacket)[1]->get_string();
-    backend_argv = (const char**) (*ipacket)[2]->get_array( &dt, &backend_argc );
+    void const* tmp = (*ipacket)[2]->get_array( &dt, &backend_argc );
+    backend_argv = static_cast<const char**>(const_cast<void*>(tmp));
 
     bool have_backend_exe = ( backend_exe != NULL );
     std::string backend_exe_str( have_backend_exe ? backend_exe : NULL_STRING );

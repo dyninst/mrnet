@@ -23,14 +23,9 @@ if [ ! -e $target ]; then
   exit 1
 fi
 
-if [ -e $lnk ]; then
-  echo "- removing existing file $idir/$lnk"
-  /bin/rm -f $lnk
-fi
-
 ln_cmd=`which ln`
 if [ $? -eq 0 ]; then
-  $ln_cmd -s $target $lnk
+  $ln_cmd -sf $target $lnk
   result=$?
 else
   echo "ERROR: $0 - failed to create symlink"

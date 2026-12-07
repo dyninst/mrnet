@@ -22,7 +22,7 @@ int main(int argc, char **argv)
 {
     if( argc != 3 ) {
         fprintf(stderr, "Usage: %s <topology file> <backend_exe>\n", argv[0]);
-        return -1;
+        return EXIT_FAILURE;
     }
     const char * topology_file = argv[1];
     const char * backend_exe = argv[2];
@@ -36,29 +36,29 @@ int main(int argc, char **argv)
     const char * dummy_argv=NULL;
     Network * net = Network::CreateNetworkFE( topology_file, backend_exe, &dummy_argv  );
     if( net->has_Error() )
-        return -1;
+      return EXIT_FAILURE;
  
-    test_Sum( net, CHAR_T );
-    test_Sum( net, UCHAR_T );
-    test_Sum( net, INT16_T );
-    test_Sum( net, UINT16_T );
-    test_Sum( net, INT32_T );
-    test_Sum( net, UINT32_T );
-    test_Sum( net, INT64_T );
-    test_Sum( net, UINT64_T );
-    test_Sum( net, FLOAT_T );
-    test_Sum( net, DOUBLE_T );
+    if(test_Sum( net, CHAR_T ) == -1) return EXIT_FAILURE;
+    if(test_Sum( net, UCHAR_T ) == -1) return EXIT_FAILURE;
+    if(test_Sum( net, INT16_T ) == -1) return EXIT_FAILURE;
+    if(test_Sum( net, UINT16_T ) == -1) return EXIT_FAILURE;
+    if(test_Sum( net, INT32_T ) == -1) return EXIT_FAILURE;
+    if(test_Sum( net, UINT32_T ) == -1) return EXIT_FAILURE;
+    if(test_Sum( net, INT64_T ) == -1) return EXIT_FAILURE;
+    if(test_Sum( net, UINT64_T ) == -1) return EXIT_FAILURE;
+    if(test_Sum( net, FLOAT_T ) == -1) return EXIT_FAILURE;
+    if(test_Sum( net, DOUBLE_T ) == -1) return EXIT_FAILURE;
   
     Communicator * comm_BC = net->get_BroadcastCommunicator( );
     Stream * stream = net->new_Stream( comm_BC );
     if(stream->send(PROT_EXIT, "") == -1){
         test->print("stream::send(exit) failure\n");
-        return -1;
+        return EXIT_FAILURE;
     }
 
     if(stream->flush() == -1){
         test->print("stream::flush() failure\n");
-        return -1;
+        return EXIT_FAILURE;
     }
 
     test->end_Test();
@@ -66,7 +66,7 @@ int main(int argc, char **argv)
 
     delete net;
 
-    return 0;
+    return EXIT_SUCCESS;
 }
 
 int test_Sum( Network * net, DataType typ )

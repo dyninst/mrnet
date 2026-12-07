@@ -118,8 +118,17 @@ endif
 CRAYTYPE = @CRAY_STARTUP_TYPE@
 COMPILER_TYPE = @COMPILER_TYPE@
 
-ifeq ($(COMPILER_TYPE), gnu)
+gnuish = no
 
+ifeq ($(COMPILER_TYPE), gnu)
+  gnuish = yes
+endif
+
+ifeq ($(COMPILER_TYPE), clang)
+  gnuish = yes
+endif
+
+ifeq ($(gnuish), yes)
     ifndef SILENCE_WARNINGS
     BASEWARN = \
       -Wall -W \
@@ -131,13 +140,23 @@ ifeq ($(COMPILER_TYPE), gnu)
       -Wcast-qual \
       -Wcast-align \
       -Wwrite-strings \
-      -Wsign-compare 
+      -Wsign-compare \
+      -Wextra
 
 
     WARNFLAGS = \
        $(BASEWARN) \
-      -Woverloaded-virtual \
-      -Wno-non-template-friend
+      -Woverloaded-virtual
+
+    ifeq ($(COMPILER_TYPE), gnu)
+      # clang doesn't support this flag
+      WARNFLAGS += -Wno-non-template-friend
+    endif
+
+    ifeq ($(COMPILER_TYPE), clang)
+      # clang turns on Wsign-conversion and Wstring-conversion with Wconversion
+      WARNFLAGS += -Wno-sign-conversion -Wno-string-conversion
+    endif
 
     WARNFLAGS_LTWT = \
       $(BASEWARN) \
@@ -363,6 +382,14 @@ PDR_OBJS = $(addprefix $(OBJDIR)/, $(patsubst %.C,%.o,$(patsubst %.c,%.o,$(notdi
 
 ALL_SRCS = $(LIBMRNET_SRCS) $(COMMNODE_SRCS) $(TEST_SRCS)
 DEPS	= $(addprefix $(DEPDIR)/, $(patsubst %.C,%.d,$(patsubst %.c,%.d,$(notdir $(ALL_SRCS)))))
+
+# Disable warnings on yacc-generated files
+$(OBJDIR)/scanner.o: override CXXFLAGS := $(CXXFLAGS) -w
+$(OBJDIR)/parser.tab.o: override CXXFLAGS := $(CXXFLAGS) -w
+
+# Nearly all the conversion functions contain unsafe casts
+$(OBJDIR)/pdr_mem.o: override CFLAGS := $(CFLAGS) -Wno-cast-align
+$(OBJDIR)/pdr_mem.o: override CXXFLAGS := $(CXXFLAGS) -Wno-cast-align
 
 all: $(TARGETS)
 	$(INSTALL_LIB_LINKS) $(LIBDIR) libmrnet $(VERSION_MAJOR) $(VERSION_MINOR) $(VERSION_REV)

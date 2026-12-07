@@ -12,11 +12,11 @@ int main( int argc, char** argv )
 {
     Network* net = Network::CreateNetworkBE( argc, argv );
     if( net == NULL || net->has_Error() )
-        return -1;
+        return EXIT_FAILURE;
 
     // The front end deleting its network shuts us down; wait for that.
     net->waitfor_ShutDown();
     delete net;
 
-    return 0;
+    return EXIT_SUCCESS;
 }

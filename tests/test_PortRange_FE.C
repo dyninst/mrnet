@@ -261,7 +261,7 @@ int main( int argc, char** argv )
     if( argc != 3 && argc != 5 ) {
         fprintf( stderr, "Usage: %s <topology file> <backend_exe> "
                  "[<port base> <port count>]\n", argv[0] );
-        return -1;
+        return EXIT_FAILURE;
     }
 
     // By default pick the base from the process id, below the ephemeral
@@ -280,25 +280,24 @@ int main( int argc, char** argv )
              " ##########################################\n\n" );
     fflush( stdout );
 
-    int rc = 0;
     if( test_busy_range( argv[1], argv[2] ) == -1 )
-        rc = -1;
+        return EXIT_FAILURE;
     // A different range for each source, so that a failure to honor one
     // cannot be hidden by the ports another one used.
     if( test_free_range( argv[1], argv[2], base, count, FROM_ATTRS ) == -1 )
-        rc = -1;
+        return EXIT_FAILURE;
     if( test_free_range( argv[1], argv[2], base + 100, count,
                          FROM_ENVIRONMENT ) == -1 )
-        rc = -1;
+        return EXIT_FAILURE;
     if( test_free_range( argv[1], argv[2], base + 200, count,
                          ATTRS_OVER_ENV ) == -1 )
-        rc = -1;
+        return EXIT_FAILURE;
     if( test_free_range( argv[1], argv[2], base + 300, count,
                          ATTRS_LEADING_ZERO ) == -1 )
-        rc = -1;
+        return EXIT_FAILURE;
     if( test_free_range( argv[1], argv[2], base + 400, count,
                          ATTRS_BASE_ONLY ) == -1 )
-        rc = -1;
+        return EXIT_FAILURE;
 
     // Settings that are not decimal numbers from 0 to 65535 are errors, not
     // reasons to let the OS pick the ports.
@@ -307,21 +306,21 @@ int main( int argc, char** argv )
     for( size_t i = 0; i < sizeof(bad_values)/sizeof(bad_values[0]); i++ ) {
         if( test_invalid_setting( argv[1], argv[2], "MRNET_PORT_BASE",
                                   bad_values[i], false, base ) == -1 )
-            rc = -1;
+            return EXIT_FAILURE;
     }
     if( test_invalid_setting( argv[1], argv[2], "MRNET_PORT_BASE", "abc",
                               true, base ) == -1 )
-        rc = -1;
+        return EXIT_FAILURE;
     if( test_invalid_setting( argv[1], argv[2], "MRNET_PORT_COUNT", "abc",
                               false, base ) == -1 )
-        rc = -1;
+        return EXIT_FAILURE;
     if( test_invalid_setting( argv[1], argv[2], "MRNET_PORT_COUNT", "70000",
                               false, base ) == -1 )
-        rc = -1;
+        return EXIT_FAILURE;
     if( test_invalid_setting( argv[1], argv[2], "MRNET_PORT_COUNT", "-1",
                               true, base ) == -1 )
-        rc = -1;
+        return EXIT_FAILURE;
 
     fflush( stdout );
-    return rc;
+    return EXIT_SUCCESS;
 }

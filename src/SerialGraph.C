@@ -107,7 +107,7 @@ Rank SerialGraph::get_RootRank()
 
 
 SerialGraph* SerialGraph::get_MySubTree( std::string &ihostname, 
-                                         Port iport, Rank irank )
+                                         Port, Rank irank )
 {
     std::ostringstream hoststr;
     std::ostringstream myrank;

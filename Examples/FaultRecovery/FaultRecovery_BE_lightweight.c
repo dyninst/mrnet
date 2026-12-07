@@ -3,6 +3,7 @@
  *                  Detailed MRNet usage rights in "LICENSE" file.          *
  ****************************************************************************/
 
+#define _GNU_SOURCE
 #include "mrnet_lightweight/MRNet.h"
 #include "FaultRecovery_lightweight.h"
 #include <string.h>

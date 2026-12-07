@@ -93,10 +93,12 @@ INSTALL_HEADERS = $(addprefix $(install_INCDIR)/, $(notdir $(XPLAT_HEADERS)))
 XPLAT_OBJS = $(addprefix $(OBJDIR)/, $(patsubst %.C,%.o,$(patsubst %.c,%.o,$(notdir $(XPLAT_SRCS)))))
 XPLAT_DEPS = $(addprefix $(DEPDIR)/, $(patsubst %.C,%.d,$(patsubst %.c,%.d,$(notdir $(XPLAT_SRCS)))))
 
-all: $(TARGETS)
+all: $(TARGETS) install-xplt-lib-links
+
+install-xplt-lib-links:
 	$(INSTALL_LIB_LINKS) $(LIBDIR) libxplat $(VERSION_MAJOR) $(VERSION_MINOR) $(VERSION_REV)
 
-sharedobj: $(TARGET_SO)
+sharedobj: $(TARGET_SO) install-xplt-lib-links
 
 $(TARGET): $(XPLAT_OBJS)
 	@echo Archiving `basename $@` ...
@@ -122,11 +124,10 @@ $(INSTALL_HEADERS): $(install_INCDIR)/%: $(xplat_INCDIR)/%
 	@echo Installing XPlat header $(<F)
 	$(INSTALL_DATA) $< $(@D)
 
-install: $(TARGETS) install-prep $(INSTALL_HEADERS)
+install: all install-prep $(INSTALL_HEADERS)
 	$(INSTALL_DATA) $(PLATDIR)/xplat_config.h $(install_LIBINCDIR)/
 	@echo Installing XPlat libraries
 	$(INSTALL) $(TARGETS) $(ILIBDIR)/
-	$(INSTALL_LIB_LINKS) $(ILIBDIR) libxplat $(VERSION_MAJOR) $(VERSION_MINOR) $(VERSION_REV)
 
 clean:
 	for file in $(XPLAT_DEPS) $(XPLAT_OBJS) ; do \

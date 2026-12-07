@@ -4,6 +4,7 @@
  ****************************************************************************/
 
 #include <assert.h>
+#include <stdlib.h>
 #include "test_basic.h"
 #include "mrnet/MRNet.h"
 using namespace MRN;
@@ -23,7 +24,6 @@ int main(int argc, char **argv){
     float recv_float;
     double recv_double;
     char * recv_string;
-    bool success=true;
 
     /*if( argc != 6 ) {
         fprintf(stderr, "Usage: %s parent_hostname parent_port parent_rank my_hostname my_rank\n",
@@ -36,7 +36,7 @@ int main(int argc, char **argv){
     do {
         if ( net->recv( &tag, pkt, &stream ) != 1 ) {
             fprintf(stderr, "stream::recv() failure ... backend exiting\n");
-            exit (-1);
+            return EXIT_FAILURE;
         }
 
         switch(tag){
@@ -46,11 +46,11 @@ int main(int argc, char **argv){
 #endif
             if( pkt->unpack( "%c", &recv_char ) == -1 ) {
                 fprintf(stderr, "stream::unpack(%%c) failure\n");
-                success=false;
+                return EXIT_FAILURE;
             }
             if( stream->send( tag, "%c", recv_char ) == -1 ) {
                 fprintf(stderr, "stream::send(%%c) failure\n");
-                success=false;
+                return EXIT_FAILURE;
             }
             break;
         case PROT_INT:
@@ -59,11 +59,11 @@ int main(int argc, char **argv){
 #endif
             if( pkt->unpack( "%d", &recv_int ) == -1 ) {
                 fprintf(stderr, "stream::unpack(%%d) failure\n");
-                success=false;
+                return EXIT_FAILURE;
             }
             if( stream->send( tag, "%d", recv_int ) == -1 ) {
                 fprintf(stderr, "stream::send(%%d) failure\n");
-                success=false;
+                return EXIT_FAILURE;
             }
             break;
         case PROT_UINT:
@@ -72,11 +72,11 @@ int main(int argc, char **argv){
 #endif
             if( pkt->unpack( "%ud", &recv_uint ) == -1 ) {
                 fprintf(stderr, "stream::unpack(%%ud) failure\n");
-                success=false;
+                return EXIT_FAILURE;
             }
             if( stream->send( tag, "%ud", recv_uint ) == -1 ) {
                 fprintf(stderr, "stream::send(%%ud) failure\n");
-                success=false;
+                return EXIT_FAILURE;
             }
             break;
         case PROT_SHORT:
@@ -85,11 +85,11 @@ int main(int argc, char **argv){
 #endif
             if( pkt->unpack( "%hd", &recv_short ) == -1 ) {
                 fprintf(stderr, "stream::unpack(%%hd) failure\n");
-                success=false;
+                return EXIT_FAILURE;
             }
             if( stream->send( tag, "%hd", recv_short ) == -1 ) {
                 fprintf(stderr, "stream::send(%%hd) failure\n");
-                success=false;
+                return EXIT_FAILURE;
             }
             break;
         case PROT_USHORT:
@@ -98,11 +98,11 @@ int main(int argc, char **argv){
 #endif
             if( pkt->unpack( "%uhd", &recv_ushort ) == -1 ) {
                 fprintf(stderr, "stream::unpack(%%uhd) failure\n");
-                success=false;
+                return EXIT_FAILURE;
             }
             if( stream->send( tag, "%uhd", recv_ushort ) == -1 ) {
                 fprintf(stderr, "stream::send(%%uhd) failure\n");
-                success=false;
+                return EXIT_FAILURE;
             }
             break;
         case PROT_LONG:
@@ -111,11 +111,11 @@ int main(int argc, char **argv){
 #endif
             if( pkt->unpack( "%ld", &recv_long ) == -1 ) {
                 fprintf(stderr, "stream::unpack(%%ld) failure\n");
-                success=false;
+                return EXIT_FAILURE;
             }
             if( stream->send( tag, "%ld", recv_long ) == -1 ) {
                 fprintf(stderr, "stream::send(%%ld) failure\n");
-                success=false;
+                return EXIT_FAILURE;
             }
             break;
         case PROT_ULONG:
@@ -124,11 +124,11 @@ int main(int argc, char **argv){
 #endif
             if( pkt->unpack( "%uld", &recv_ulong ) == -1 ) {
                 fprintf(stderr, "stream::unpack(%%uld) failure\n");
-                success=false;
+                return EXIT_FAILURE;
             }
             if( stream->send( tag, "%uld", recv_ulong ) == -1 ) {
                 fprintf(stderr, "stream::send(%%uld) failure\n");
-                success=false;
+                return EXIT_FAILURE;
             }
             break;
         case PROT_FLOAT:
@@ -137,11 +137,11 @@ int main(int argc, char **argv){
 #endif
             if( pkt->unpack( "%f", &recv_float ) == -1 ) {
                 fprintf(stderr, "stream::unpack(%%f) failure\n");
-                success=false;
+                return EXIT_FAILURE;
             }
             if( stream->send( tag, "%f", recv_float ) == -1 ) {
                 fprintf(stderr, "stream::send(%%f) failure\n");
-                success=false;
+                return EXIT_FAILURE;
             }
             break;
         case PROT_DOUBLE:
@@ -150,11 +150,11 @@ int main(int argc, char **argv){
 #endif
             if( pkt->unpack( "%lf", &recv_double ) == -1 ) {
                 fprintf(stderr, "stream::unpack(%%lf) failure\n");
-                success=false;
+                return EXIT_FAILURE;
             }
             if( stream->send( tag, "%lf", recv_double ) == -1 ) {
                 fprintf(stderr, "stream::send(%%lf) failure\n");
-                success=false;
+                return EXIT_FAILURE;
             }
             break;
         case PROT_STRING:
@@ -163,11 +163,11 @@ int main(int argc, char **argv){
 #endif
             if( pkt->unpack( "%s", &recv_string ) == -1 ) {
                 fprintf(stderr, "stream::unpack(%%s) failure\n");
-                success=false;
+                return EXIT_FAILURE;
             }
             if( stream->send( tag, "%s", recv_string ) == -1 ) {
                 fprintf(stderr, "stream::send(%%s) failure\n");
-                success=false;
+                return EXIT_FAILURE;
             }
             free(recv_string);
             break;
@@ -180,14 +180,14 @@ int main(int argc, char **argv){
                              &recv_int, &recv_uint, &recv_long, &recv_ulong,
                              &recv_float, &recv_double, &recv_string ) == 1 ) {
                 fprintf(stderr, "stream::unpack(all) failure\n");
-                success = false;
+                return EXIT_FAILURE;
             }
             if( stream->send( tag, "%c %uc %hd %uhd %d %ud %ld %uld %f %lf %s",
                               recv_char, recv_uchar, recv_short, recv_ushort,
                               recv_int, recv_uint, recv_long, recv_ulong,
                               recv_float, recv_double, recv_string ) == 1 ) {
                 fprintf(stderr, "stream::send(all) failure\n");
-                success=false;
+                return EXIT_FAILURE;
             }
             break;
         case PROT_EXIT:
@@ -197,11 +197,11 @@ int main(int argc, char **argv){
             break;
         default:
             fprintf(stderr, "Unknown Protocol: %d\n", tag);
-            exit(-1);
+            return EXIT_FAILURE;
         }
         if((tag != PROT_EXIT) && (stream->flush() == -1)){
             fprintf(stderr, "stream::flush() failure\n");
-            return -1;
+            return EXIT_FAILURE;
         }
 
     } while( tag != PROT_EXIT );
@@ -214,5 +214,5 @@ int main(int argc, char **argv){
     if( net != NULL )
         delete net;
 
-    return 0;
+    return EXIT_SUCCESS;
 }

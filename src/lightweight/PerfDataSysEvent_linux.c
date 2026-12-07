@@ -5,6 +5,7 @@
 
 #ifdef os_linux
 
+#define _GNU_SOURCE
 #include <sys/syscall.h>
 
 #include "PerfDataEvent.h"

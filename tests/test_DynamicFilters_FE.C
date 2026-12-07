@@ -22,7 +22,7 @@ int main(int argc, char **argv)
     if( argc != 4 ) {
         fprintf(stderr, "Usage: %s <shared_object file> <topology file> "
                 "<backend_exe>\n", argv[0]);
-        return -1;
+        return EXIT_FAILURE;
     }
     const char * so_file = argv[1];
     const char * topology_file = argv[2];
@@ -38,7 +38,7 @@ int main(int argc, char **argv)
     const char * dummy_argv=NULL;
     Network * net = Network::CreateNetworkFE( topology_file, backend_exe, &dummy_argv );
     if( net->has_Error() )
-        return -1;
+      return EXIT_FAILURE;
 
     /* For all the following tests, the 1st bool param indicates *
      * whether the recv() call should be stream-anonymous or not *
@@ -56,13 +56,13 @@ int main(int argc, char **argv)
     if(stream->send(PROT_EXIT, "") == -1){
         fprintf(stderr, "stream->send(\"PROT_EXIT\") failed\n");
         net->print_error(argv[0]);
-        return -1;
+        return EXIT_FAILURE;
     }
 
     if(stream->flush() == -1){
         fprintf(stderr, "stream->flush() failed\n");
         net->print_error(argv[0]);
-        return -1;
+        return EXIT_FAILURE;
     }
 
     delete net;
@@ -70,7 +70,7 @@ int main(int argc, char **argv)
     test->end_Test();
     delete test;
 
-    return 0;
+    return EXIT_SUCCESS;
 }
 
 int test_CountFilter( Network * net, const char * so_file )

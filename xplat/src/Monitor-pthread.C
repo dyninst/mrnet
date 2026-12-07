@@ -18,7 +18,6 @@ namespace XPlat
 Monitor::Monitor( void )
 {
     static pthread_mutex_t init_mutex = PTHREAD_MUTEX_INITIALIZER;
-    int ret;
     bool failed = false;
     pthread_mutex_lock( &init_mutex );
 
